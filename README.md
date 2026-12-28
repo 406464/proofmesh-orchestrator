@@ -1,5 +1,7 @@
 # ProofMesh-Orchestrator (`pm-orch`)
 
+**社区接力提案**　[路线图](docs/ROADMAP.md) · [首轮试点说明](docs/RELAY_TRIAL.md)。站长只发布根题，参与者在 PM 题目页或 MCP 内拆题、交接和提交。下面的本地教程可单独使用。
+
 **Edge Lab 成员协作版**　[快速开始](00-先读我.md) · [可选归还名额实测](docs/QUOTA_1377.md) · [新回放](03-名额回放.html)。默认等待。正式回执、计分与根合入仍待验收。下文包括工程目标，运行范围见本轮记录。
 
 独立的 Python 3.11+ 零外部依赖编排模块，用于在不侵入修改 `ProofMesh` 主站与 `ProofMesh-Edge-Verifier` 核心协议的前提下，解决大规模形式化数学协作（如 StrongBSD）与生产切流的三大核心卡点：
