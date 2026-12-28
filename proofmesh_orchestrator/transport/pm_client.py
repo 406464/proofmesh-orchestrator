@@ -209,6 +209,7 @@ class PmHostClient:
         tags: list[str] | None = None,
         task_id: str | None = None,
         root_node_id: str | None = None,
+        co_planners: list[str] | None = None,
         imports: list[str] | None = None,
     ) -> dict[str, Any]:
         """Create a single-root task via `manage_task(action='create')` (`module_name` requires `A.B`)."""
@@ -227,6 +228,13 @@ class PmHostClient:
             args["task_id"] = _entity_id(task_id)
         if root_node_id is not None:
             args["root_node_id"] = _entity_id(root_node_id)
+        if co_planners is not None:
+            if not isinstance(co_planners, list) or len(co_planners) > 32:
+                raise ValueError("co_planners must be a list of at most 32 members")
+            if not all(isinstance(m, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,31}", m)
+                       for m in co_planners):
+                raise ValueError("invalid co-planner member ID")
+            args["co_planners"] = co_planners
         if imports is not None:
             args["imports"] = imports
         if allowed_imports is not None:
@@ -355,6 +363,46 @@ class PmHostClient:
             )
             replies.append(reply)
         return replies
+
+    def get_task_node(self, task_id: str, node_id: str) -> dict[str, Any]:
+        """Read a workbench node without fetching the entire proof tree."""
+        path = f"/api/tasks/{_entity_id(task_id)}/nodes/{_entity_id(node_id)}"
+        node = _matching(self._get_object(path), task_id=task_id, node_id=node_id)
+        if type(node.get("version")) is not int or node["version"] < 1:
+            raise RuntimeError("invalid node version")
+        return node
+
+    def list_node_notes(self, task_id: str, node_id: str, *, limit: int = 5) -> dict[str, Any]:
+        """Read only the requested node. Preserve the Host's peer-content delimiters."""
+        if type(limit) is not int or not 1 <= limit <= 50:
+            raise ValueError("invalid note page size")
+        path = f"/api/tasks/{_entity_id(task_id)}/notes?node_id={_entity_id(node_id)}&limit={limit}"
+        page = _matching(self._get_object(path), task_id=task_id)
+        notes = page.get("notes")
+        if not isinstance(notes, list) or len(notes) > limit:
+            raise RuntimeError("invalid note page")
+        for note in notes:
+            _matching(note, task_id=task_id, node_id=node_id)
+        return page
+
+    def list_open_nodes_page(self, task_id: str, *, limit: int = 25,
+                             after_node_id: str | None = None) -> dict[str, Any]:
+        """One bounded MCP page. A null cursor ends the scan."""
+        if type(limit) is not int or not 1 <= limit <= 200:
+            raise ValueError("invalid work page size")
+        args = {"view": "open_nodes", "task_id": _entity_id(task_id), "limit": limit}
+        if after_node_id is not None:
+            args["after_node_id"] = _entity_id(after_node_id)
+        page = _matching(self.call_mcp_tool("list_work", args, retry_on_429=True), task_id=task_id)
+        nodes = page.get("nodes")
+        if not isinstance(nodes, list) or len(nodes) > limit or "next_after_node_id" not in page:
+            raise RuntimeError("invalid open-node page")
+        ids = [_entity_id(_matching(n, task_id=task_id).get("node_id")) for n in nodes]
+        cursor = page["next_after_node_id"]
+        if (len(set(ids)) != len(ids) or after_node_id in ids
+                or (cursor is not None and (not ids or cursor != ids[-1]))):
+            raise RuntimeError("invalid open-node cursor")
+        return page
 
     def list_open_nodes_exempt(self, task_id: str, *, ready_only: bool = False) -> Any:
         """Traffic-exempt (`Cost = None` in `traffic.rs`) open-node poll."""

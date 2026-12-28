@@ -38,6 +38,48 @@ class MemberAdapterTests(unittest.TestCase):
                        "params": {"name": tool, "arguments": args}},
         )
 
+    def test_root_assigns_only_explicit_co_planners(self):
+        root = dict(module_name="Relay.Example", frozen_statement="True")
+        for invalid in (["bad:id"], ["a" * 33], ["a"] * 33, "abc"):
+            with self.assertRaises(ValueError):
+                self.client.create_root_task(**root, co_planners=invalid)
+        self.http.request.assert_not_called()
+        self.rpc({"task_id": "t"})
+        self.client.create_root_task(**root, co_planners=["Ada", "Bea"])
+        self.assert_rpc("manage_task", dict(action="create", backend="lean", priority=50,
+                                            co_planners=["Ada", "Bea"], **root))
+
+    def test_scoped_handoff_reads_keep_untrusted_boundaries(self):
+        self.respond({"task_id": "t", "node_id": "n", "version": 1})
+        self.assertEqual(self.client.get_task_node("t", "n")["version"], 1)
+        self.http.request.assert_called_with("GET", "/api/tasks/t/nodes/n", retry_on_429=True, use_etag=True)
+        page = {"task_id": "t", "notes": [{"task_id": "t", "node_id": "n", "content": "<peer>hint</peer>"}],
+                "untrusted_data_delimiter": "peer"}
+        self.respond(page)
+        self.assertEqual(self.client.list_node_notes("t", "n"), page)
+        self.http.request.assert_called_with("GET", "/api/tasks/t/notes?node_id=n&limit=5",
+                                             retry_on_429=True, use_etag=True)
+        with self.assertRaises(RuntimeError):
+            self.client.list_node_notes("t", "other")
+        with self.assertRaises(ValueError):
+            self.client.get_task_node("t", "../n")
+
+    def test_bounded_open_nodes_use_only_prover_schema_and_validate_cursors(self):
+        for bad in (0, True, 201):
+            with self.assertRaises(ValueError):
+                self.client.list_open_nodes_page("t", limit=bad)
+        self.http.request.assert_not_called()
+        page = {"task_id": "t", "nodes": [{"node_id": "n", "task_id": "t"}], "next_after_node_id": "n"}
+        self.rpc(page)
+        self.assertEqual(self.client.list_open_nodes_page("t", after_node_id="a", limit=1), page)
+        self.assert_rpc("list_work", dict(view="open_nodes", task_id="t", limit=1, after_node_id="a"), read=True)
+        self.rpc(page, rpc_id=2)
+        with self.assertRaises(RuntimeError):
+            self.client.list_open_nodes_page("t", after_node_id="n")
+        self.rpc({**page, "next_after_node_id": "unrelated"}, rpc_id=3)
+        with self.assertRaises(RuntimeError):
+            self.client.list_open_nodes_page("t")
+
     def test_read_identity_task_and_proposals_have_etag_and_backoff(self):
         for fn, path, body in (
             (self.client.whoami, "/api/health",
