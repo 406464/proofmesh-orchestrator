@@ -19,7 +19,7 @@
 
 | 动作 | 调用的 `pm-host` 接口 | 主仓硬限制（源码位置） | 本模块适配策略 |
 | --- | --- | --- | --- |
-| 创建唯一根题 | `POST /mcp` → `manage_task(action="create")` | 仅允许单根节点，`module_name` 须含 `.`（`A.B`），禁带 `child_specs`（`planner/mod.rs:297`） | 仅提交锁定的根命题与 `allowed_imports`，拿到 `task_id` 与 `root_node_id` |
+| 创建唯一根题 | `POST /mcp` → `manage_task(action="create")` | 仅允许单根节点，`module_name` 须含 `.`（`A.B`），禁带 `child_specs`（`planner/mod.rs:297`） | 可预先保存并显式传入 `task_id`、`root_node_id` 与导入列表。创建响应 `TaskPolicyMetadata` 没有根编号，若未指定须另行只读查回。见[单根试点](ROOT_PILOT.md) |
 | 展开拆题树 | `POST /mcp` → `replan_node(action="execute")` | 每次总子节点 `1..=8`，单节点 `replan_count < 5`（`replanning.rs:94`），每个 `child_spec.depends_on <= 32`（`child_specs.rs:76`） | 编译为 8 叉领域树（每节点仅 replan 1 次）+ 二级 32 扇入合取聚合节点（支持 `32²=1,024` 依赖） |
 | 审批社区拆题提案 | `POST /api/tasks/{task_id}/proposals/{proposal_id}/review` | `DEC-33`（`mcp/dispatch.rs:141`）在 MCP 层关闭了 `approve_replan_proposal` | 审批动作统一走该 REST 接口，或由授权 Planner 直调 `replan_node(action="execute")` |
 | 批量冻结并释放受影响后继 | `POST /mcp` → `update_node(action="dispatch", paused=true, force_release=true)` | 单次 `node_ids` 上限 `1..=50`（`planner/mod.rs:405`） | `cascade` 引擎自动按 50 个节点分块批量冻结排空 |

@@ -1,0 +1,657 @@
+{
+  "synthetic": true,
+  "localHost": true,
+  "viewports": [
+    "1320x900",
+    "390x852"
+  ],
+  "trace": [
+    {
+      "role": "planner",
+      "step": "open",
+      "phase": "new",
+      "actions": [
+        "create"
+      ],
+      "leaves": [
+        [
+          "even",
+          "MISSING",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "MISSING",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "create",
+      "phase": "open",
+      "actions": [],
+      "leaves": [
+        [
+          "even",
+          "MISSING",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "MISSING",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "proposer",
+      "step": "open",
+      "phase": "open",
+      "actions": [
+        "propose"
+      ],
+      "leaves": [
+        [
+          "even",
+          "MISSING",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "MISSING",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "proposer",
+      "step": "propose",
+      "phase": "pending",
+      "actions": [],
+      "leaves": [
+        [
+          "even",
+          "MISSING",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "MISSING",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "refresh",
+      "phase": "pending",
+      "actions": [
+        "approve",
+        "reject"
+      ],
+      "leaves": [
+        [
+          "even",
+          "MISSING",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "MISSING",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "approve",
+      "phase": "pending",
+      "actions": [
+        "approve",
+        "reject"
+      ],
+      "leaves": [
+        [
+          "even",
+          "MISSING",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "MISSING",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "refresh",
+      "phase": "pending",
+      "actions": [
+        "approve",
+        "reject"
+      ],
+      "leaves": [
+        [
+          "even",
+          "MISSING",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "MISSING",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "approve",
+      "phase": "approved",
+      "actions": [
+        "claim_odd"
+      ],
+      "leaves": [
+        [
+          "even",
+          "OPEN",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "OPEN",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "proposer",
+      "step": "refresh",
+      "phase": "approved",
+      "actions": [
+        "claim_even"
+      ],
+      "leaves": [
+        [
+          "even",
+          "OPEN",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "OPEN",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "proposer",
+      "step": "claim_even",
+      "phase": "approved",
+      "actions": [
+        "submit_even",
+        "fail_even"
+      ],
+      "leaves": [
+        [
+          "even",
+          "LEASED",
+          1,
+          "none"
+        ],
+        [
+          "odd",
+          "OPEN",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "proposer",
+      "step": "fail_even",
+      "phase": "approved",
+      "actions": [
+        "reconcile"
+      ],
+      "leaves": [
+        [
+          "even",
+          "LEASED",
+          1,
+          "pending"
+        ],
+        [
+          "odd",
+          "OPEN",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "proposer",
+      "step": "reconcile",
+      "phase": "approved",
+      "actions": [
+        "release_even"
+      ],
+      "leaves": [
+        [
+          "even",
+          "LEASED",
+          1,
+          "rejected"
+        ],
+        [
+          "odd",
+          "OPEN",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "proposer",
+      "step": "release_even",
+      "phase": "approved",
+      "actions": [
+        "claim_even"
+      ],
+      "leaves": [
+        [
+          "even",
+          "OPEN",
+          null,
+          "rejected"
+        ],
+        [
+          "odd",
+          "OPEN",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "proposer",
+      "step": "claim_even",
+      "phase": "approved",
+      "actions": [
+        "submit_even",
+        "fail_even"
+      ],
+      "leaves": [
+        [
+          "even",
+          "LEASED",
+          2,
+          "none"
+        ],
+        [
+          "odd",
+          "OPEN",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "proposer",
+      "step": "submit_even",
+      "phase": "approved",
+      "actions": [
+        "reconcile"
+      ],
+      "leaves": [
+        [
+          "even",
+          "LEASED",
+          2,
+          "pending"
+        ],
+        [
+          "odd",
+          "OPEN",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "proposer",
+      "step": "reconcile",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        [
+          "even",
+          "VERIFIED",
+          null,
+          "passed"
+        ],
+        [
+          "odd",
+          "OPEN",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "refresh",
+      "phase": "approved",
+      "actions": [
+        "claim_odd"
+      ],
+      "leaves": [
+        [
+          "even",
+          "VERIFIED",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "OPEN",
+          null,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "claim_odd",
+      "phase": "approved",
+      "actions": [
+        "submit_odd",
+        "fail_odd"
+      ],
+      "leaves": [
+        [
+          "even",
+          "VERIFIED",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "LEASED",
+          1,
+          "none"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "submit_odd",
+      "phase": "approved",
+      "actions": [
+        "reconcile"
+      ],
+      "leaves": [
+        [
+          "even",
+          "VERIFIED",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "LEASED",
+          1,
+          "pending"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "reconcile",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        [
+          "even",
+          "VERIFIED",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "VERIFIED",
+          null,
+          "passed"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "refresh",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        [
+          "even",
+          "VERIFIED",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "VERIFIED",
+          null,
+          "passed"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "refresh",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        [
+          "even",
+          "VERIFIED",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "VERIFIED",
+          null,
+          "passed"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "refresh",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        [
+          "even",
+          "VERIFIED",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "VERIFIED",
+          null,
+          "passed"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "refresh",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        [
+          "even",
+          "VERIFIED",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "VERIFIED",
+          null,
+          "passed"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "refresh",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        [
+          "even",
+          "VERIFIED",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "VERIFIED",
+          null,
+          "passed"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "refresh",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        [
+          "even",
+          "VERIFIED",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "VERIFIED",
+          null,
+          "passed"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "refresh",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        [
+          "even",
+          "VERIFIED",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "VERIFIED",
+          null,
+          "passed"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "refresh",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        [
+          "even",
+          "VERIFIED",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "VERIFIED",
+          null,
+          "passed"
+        ]
+      ],
+      "overflow": false
+    },
+    {
+      "role": "planner",
+      "step": "refresh",
+      "phase": "preflight",
+      "actions": [],
+      "leaves": [
+        [
+          "even",
+          "VERIFIED",
+          null,
+          "none"
+        ],
+        [
+          "odd",
+          "VERIFIED",
+          null,
+          "passed"
+        ]
+      ],
+      "overflow": false
+    }
+  ]
+}

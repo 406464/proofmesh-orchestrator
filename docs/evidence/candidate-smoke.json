@@ -1,0 +1,44 @@
+{
+  "early_claim_http": 409,
+  "edge": {
+    "attempts": 0,
+    "conflict_http": 409,
+    "detail": "PMEV L1 queue protocol checked. No worker executed this proof.",
+    "enqueue": "enqueued",
+    "ok": true,
+    "replay": "replayed",
+    "signed": null,
+    "state": "queued",
+    "verification_status": "unverified"
+  },
+  "idempotent": true,
+  "local_trials": [
+    {
+      "node": "even",
+      "passed": false,
+      "source_sha256": "b0189ead3ffc29dddf7ec5a1935ada45137631858a7ef4fa18215b175ce192a6",
+      "version": "4.36.0"
+    },
+    {
+      "node": "even",
+      "passed": true,
+      "source_sha256": "59449ca294373e5f3169428bf447760b806ad8f3fd52d1b78c5445a956e24f99",
+      "version": "4.36.0"
+    },
+    {
+      "node": "odd",
+      "passed": true,
+      "source_sha256": "ad7dbbbb0b3c4dbc20c0cf658eeb6c87529ab045db8f5db4154840983959e796",
+      "version": "4.36.0"
+    },
+    {
+      "node": "pair",
+      "passed": true,
+      "source_sha256": "dfafe345d374bf77e2725c6df41391f1b4c12e530f064591f2f96a266ac120fa",
+      "version": "4.36.0"
+    }
+  ],
+  "project_id": "edge-lab-r1",
+  "root_passed": true,
+  "verified_by_host": false
+}

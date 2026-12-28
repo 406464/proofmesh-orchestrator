@@ -1,3 +1,4 @@
+# @author 署名：406464 — 大肥鱼 @ DeepSeek Harness
 from __future__ import annotations
 
 from pathlib import Path
@@ -13,114 +14,270 @@ def _hex_key(byte_val: int) -> str:
     return f"{byte_val:02x}" * 32
 
 
-class ShadowAndCeremonyTests(unittest.TestCase):
-    def _create_shadow_db(self, db_path: Path, *, now_ms: int) -> sqlite3.Connection:
-        conn = sqlite3.connect(str(db_path))
-        conn.executescript(
-            """
-            CREATE TABLE submissions (
-                id INTEGER PRIMARY KEY,
-                lane TEXT NOT NULL,
-                kind TEXT NOT NULL,
-                at_ms INTEGER NOT NULL
-            );
-            CREATE TABLE jobs (
-                id INTEGER PRIMARY KEY,
-                lane TEXT NOT NULL,
-                class TEXT,
-                kind TEXT,
-                primary_verdict TEXT,
-                candidate_verdict TEXT,
-                at_ms INTEGER NOT NULL
-            );
-            CREATE TABLE lost (
-                kind TEXT PRIMARY KEY,
-                count INTEGER NOT NULL
-            );
-            """
-        )
-        # Old divergence 100 hours ago (outside 72h window)
-        old_ms = now_ms - 100 * 3600 * 1000
-        conn.execute(
-            "INSERT INTO jobs (lane, class, kind, primary_verdict, candidate_verdict, at_ms) VALUES ('L1', 'divergence', 'candidate_accepts', 'failed', 'passed', ?)",
-            (old_ms,),
-        )
-        # 10 matched jobs inside 72h window + 2 benign plan_unavailable
-        recent_ms = now_ms - 2 * 3600 * 1000
-        for _ in range(10):
-            conn.execute(
-                "INSERT INTO jobs (lane, class, kind, primary_verdict, candidate_verdict, at_ms) VALUES ('L1', 'match', 'verdict', 'passed', 'passed', ?)",
-                (recent_ms,),
-            )
-        for _ in range(2):
-            conn.execute("INSERT INTO submissions (lane, kind, at_ms) VALUES ('L1', 'plan_unavailable', ?)", (recent_ms,))
-            conn.execute(
-                "INSERT INTO jobs (lane, class, kind, primary_verdict, candidate_verdict, at_ms) VALUES ('L1', 'inconclusive', 'not_mirrored', 'passed', NULL, ?)",
-                (recent_ms,),
-            )
-        conn.commit()
-        return conn
+# PMEV 671820f0, crates/pmev-server/src/shadow.rs: SCHEMA.
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS submissions (
+    id INTEGER PRIMARY KEY,
+    lane TEXT NOT NULL,
+    request_id TEXT NOT NULL,
+    endpoint TEXT NOT NULL,
+    primary_status INTEGER NOT NULL,
+    primary_code TEXT NOT NULL,
+    candidate_status INTEGER,
+    candidate_code TEXT,
+    class TEXT,
+    kind TEXT,
+    at_ms INTEGER NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS jobs (
+    lane TEXT NOT NULL,
+    request_id TEXT NOT NULL,
+    request_sha256 TEXT NOT NULL,
+    capability TEXT NOT NULL,
+    followed INTEGER NOT NULL DEFAULT 0,
+    primary_verdict TEXT,
+    candidate_verdict TEXT,
+    class TEXT,
+    kind TEXT,
+    polls INTEGER NOT NULL DEFAULT 0,
+    next_poll_ms INTEGER NOT NULL DEFAULT 0,
+    deadline_ms INTEGER NOT NULL,
+    at_ms INTEGER NOT NULL,
+    PRIMARY KEY (lane, request_id)
+) STRICT;
+CREATE INDEX IF NOT EXISTS jobs_open ON jobs (lane, next_poll_ms) WHERE class IS NULL;
+CREATE TABLE IF NOT EXISTS lost (id INTEGER PRIMARY KEY CHECK (id = 1), count INTEGER NOT NULL) STRICT;
+INSERT OR IGNORE INTO lost VALUES (1, 0);
+"""
 
-    def test_shadow_72h_window_and_quarantine_notice_gate(self) -> None:
-        now_ms = 1_800_000_000_000
-        with tempfile.TemporaryDirectory() as td:
-            db_path = Path(td) / "shadow.db"
-            conn = self._create_shadow_db(db_path, now_ms=now_ms)
-            conn.close()
 
-            passed = audit_shadow_window(
-                db_path,
-                window_hours=72.0,
-                min_compared=10,
-                pending_quarantine_notices=0,
-                now_ms=now_ms,
-            )
-            self.assertTrue(passed.gate_passed, passed.reasons)
-            self.assertEqual(passed.compared_jobs, 10)
-            self.assertEqual(passed.plan_unavailable_inconclusive, 2)
-            self.assertEqual(passed.other_inconclusive, 0)
+class ShadowTests(unittest.TestCase):
+    now = 1_800_000_000_000
+    start = now - 72 * 3_600_000
 
-            blocked_notices = audit_shadow_window(
-                db_path,
-                window_hours=72.0,
-                min_compared=10,
-                pending_quarantine_notices=3,
-                now_ms=now_ms,
-            )
-            self.assertFalse(blocked_notices.gate_passed)
-            self.assertIn("pending_quarantine_notices=3_would_demote_members", blocked_notices.reasons)
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "shadow #1%.db"
+        self.db = sqlite3.connect(self.path)
+        self.addCleanup(self.db.close)
+        self.db.executescript(SCHEMA)
+        self.add("same", self.start)
+        self.add("second", self.now, verdict="rejected")
+        self.add("same", self.now - 1000, lane="AXIOMS")
+        self.db.execute("""
+            INSERT INTO submissions(lane,request_id,endpoint,primary_status,primary_code,
+                                    candidate_status,candidate_code,class,kind,at_ms)
+            VALUES ('L1','same','/v1/enqueue-lean',200,'replayed',202,'enqueued',
+                    'expected','enqueued_or_replayed',?)
+        """, (self.now - 1,))
+        self.db.commit()
+        self.metrics = dict(host_counts={"L1": [3, 2], "AXIOMS": [1, 1]},
+                            observation_start_ms=self.start, observation_end_ms=self.now,
+                            sampled_at_ms=self.now, interruptions=0, pending_quarantine_notices=0)
+        self.empty = dict(queued_jobs=0, leased_jobs=0, busy_slots=0, active_leases=0,
+                          pending_quarantine_notices=0, sampled_at_ms=self.now,
+                          dispatch_stopped=True)
 
-            # Inject recent soundness divergence -> must block immediately
-            conn = sqlite3.connect(str(db_path))
-            conn.execute(
-                "INSERT INTO jobs (lane, class, kind, primary_verdict, candidate_verdict, at_ms) VALUES ('L1', 'divergence', 'candidate_accepts', 'rejected', 'passed', ?)",
-                (now_ms - 1000,),
-            )
-            conn.commit()
-            conn.close()
+    def add(self, name, at, lane="L1", verdict="passed"):
+        self.db.execute("""
+            INSERT INTO submissions(lane,request_id,endpoint,primary_status,primary_code,
+                                    candidate_status,candidate_code,class,kind,at_ms)
+            VALUES (?,?,'/v1/enqueue-lean',202,'enqueued',200,'enqueued','match','acknowledged',?)
+        """, (lane, name, at))
+        self.db.execute("""
+            INSERT INTO jobs(lane,request_id,request_sha256,capability,followed,primary_verdict,
+                             candidate_verdict,class,kind,deadline_ms,at_ms)
+            VALUES (?,?,?,?,1,?,?,'match','verdict',?,?)
+        """, (lane, name, "0" * 64, "lean4:" + lane.lower(), verdict, verdict, at + 30000, at))
 
-            diverged = audit_shadow_window(db_path, window_hours=72.0, min_compared=10, now_ms=now_ms)
-            self.assertFalse(diverged.gate_passed)
-            self.assertEqual(diverged.soundness_critical_divergences, 1)
+    def audit(self, **overrides):
+        return audit_shadow_window(self.path, now_ms=self.now, min_compared=3,
+                                   evidence={**self.metrics, **overrides})
 
-    def test_d12_drain_readiness(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            db_path = Path(td) / "shadow.db"
-            conn = self._create_shadow_db(db_path, now_ms=1_800_000_000_000)
-            conn.close()
+    def drain(self, **overrides):
+        return check_d12_drain_ready({**self.empty, **overrides},
+                                     shadow_db_path=self.path, now_ms=self.now)
 
-            not_ready = check_d12_drain_ready(
-                {"queued_jobs": 0, "leased_jobs": 1, "busy_slots": 1},
-                shadow_db_path=db_path,
-            )
-            self.assertFalse(not_ready.ready_to_switch)
+    def change(self, sql):
+        self.db.execute(sql)
+        self.db.commit()
 
-            ready = check_d12_drain_ready(
-                {"queued_jobs": 0, "leased_jobs": 0, "busy_slots": 0},
-                shadow_db_path=db_path,
-            )
-            self.assertTrue(ready.ready_to_switch)
+    def test_whole_journal_per_lane_success_and_drain(self):
+        before = self.path.read_bytes()
+        report = self.audit()
+        self.assertTrue(report.gate_passed, report.reasons)
+        self.assertEqual(report.compared_jobs, 3)
+        self.assertEqual(report.per_lane_compared, {"L1": 2, "AXIOMS": 1})
+        self.assertEqual(report.per_lane_submissions, {"L1": 3, "AXIOMS": 1})
+        self.assertTrue(self.drain().ready_to_switch)
+        self.assertEqual(self.path.read_bytes(), before)
+        # Missing Host evidence must not silently fall back to the journal.
+        self.assertFalse(audit_shadow_window(self.path, min_compared=3,
+                                             now_ms=self.now).gate_passed)
+        self.assertFalse(audit_shadow_window(self.path, evidence=self.metrics,
+                                             now_ms=self.now).gate_passed)
 
+    def test_every_required_measurement_must_be_present_and_fresh(self):
+        for name in self.metrics:
+            with self.subTest(missing=name):
+                self.assertFalse(self.audit(**{name: None}).gate_passed)
+        for overrides in [
+            dict(interruptions=1), dict(interruptions=False),
+            dict(observation_start_ms=self.start + 1),
+            dict(observation_end_ms=self.now + 1),
+            dict(sampled_at_ms=self.now - 60_001),
+            dict(sampled_at_ms=self.now + 1),
+            dict(pending_quarantine_notices=3), dict(pending_quarantine_notices=-1),
+            dict(host_counts={"L1": [4, 3]}),
+            dict(host_counts={"L1": [2, 2], "AXIOMS": [2, 1]}),  # same totals, wrong lanes
+            dict(host_counts={"L1": [3, 3], "AXIOMS": [1, 1]}),
+            dict(host_counts={"L1": [3, 2], "AXIOMS": [1, 1], "L2": [1, 1]}),
+            dict(host_counts={"L1": [3, 2], "AXIOMS": [1, True]}),
+        ]:
+            with self.subTest(overrides=overrides):
+                self.assertFalse(self.audit(**overrides).gate_passed)
+        for opts in [dict(window_hours=1), dict(window_hours=float("nan")),
+                     dict(min_compared=True), dict(min_compared=0),
+                     dict(pending_quarantine_notices=1, require_quarantine_outbox_clean=False)]:
+            report = audit_shadow_window(self.path, now_ms=self.now, evidence=self.metrics,
+                                         **{"min_compared": 3, **opts})
+            self.assertFalse(report.gate_passed)
+
+    def test_default_3000_job_window(self):
+        for n in range(2997):
+            self.add(f"evidence-{n}", self.start + n * 86000)
+        self.db.commit()
+        self.metrics["host_counts"]["L1"] = [3000, 2999]
+        report = audit_shadow_window(self.path, evidence=self.metrics, now_ms=self.now)
+        self.assertTrue(report.gate_passed, report.reasons)
+        self.assertEqual(report.compared_jobs, 3000)
+        self.assertEqual(report.submission_gaps, 0)
+
+    def test_empty_ledger_or_activity_after_drain_snapshot(self):
+        self.assertFalse(self.drain(sampled_at_ms=self.now - 1).ready_to_switch)
+        self.change("DELETE FROM submissions")
+        self.change("DELETE FROM jobs")
+        self.assertFalse(self.audit().gate_passed)
+        self.assertFalse(self.drain().ready_to_switch)
+
+    def test_same_second_does_not_prove_a_window(self):
+        self.change(f"UPDATE jobs SET at_ms={self.now}")
+        self.change(f"UPDATE submissions SET at_ms={self.now}")
+        report = self.audit()
+        self.assertFalse(report.gate_passed)
+        self.assertEqual(report.compared_jobs, 3)
+        self.assertIn("insufficient_journal_span", report.reasons)
+
+    def test_earlier_rows_cannot_be_sliced_away(self):
+        self.change(f"UPDATE submissions SET at_ms={self.start - 1} WHERE id=1")
+        self.assertIn("journal_outside_observation", self.audit().reasons)
+        self.change(f"UPDATE submissions SET at_ms={self.start} WHERE id=1")
+        self.change(f"UPDATE jobs SET at_ms={self.start - 1} WHERE lane='L1' AND request_id='same'")
+        self.assertIn("journal_outside_observation", self.audit().reasons)
+
+    def test_both_timeouts_neither_count_nor_drain(self):
+        self.change("UPDATE jobs SET primary_verdict='fault:timeout',candidate_verdict='fault:timeout'")
+        report = self.audit()
+        self.assertFalse(report.gate_passed)
+        self.assertEqual(report.compared_jobs, 0)
+        self.assertFalse(self.drain().ready_to_switch)
+
+    def test_disagreeing_replay_blocks_clean_jobs(self):
+        self.change("""UPDATE submissions SET candidate_status=409, candidate_code='request_conflict',
+                     class='divergence', kind='candidate_refuses_request' WHERE primary_code='replayed'""")
+        report = self.audit()
+        self.assertFalse(report.gate_passed)
+        self.assertEqual(report.submission_gaps, 1)
+        self.assertEqual(report.divergences, 1)
+        self.assertEqual(report.compared_jobs, 3)
+        self.assertFalse(self.drain().ready_to_switch)
+
+    def test_both_sides_must_finish(self):
+        for side in ("candidate_verdict", "primary_verdict"):
+            with self.subTest(side=side):
+                self.change(f"UPDATE jobs SET {side}=NULL, class=NULL, kind=NULL WHERE request_id='second'")
+                self.assertEqual(self.audit().inflight_unsettled, 1)
+                self.assertFalse(self.audit().gate_passed)
+                self.assertEqual(self.drain().shadow_inflight_jobs, 1)
+                self.assertFalse(self.drain().ready_to_switch)
+                self.change(f"""UPDATE jobs SET {side}='rejected', class='match', kind='verdict'
+                                WHERE request_id='second'""")
+
+    def test_soundness_and_plan_unavailable_are_blockers(self):
+        self.change("""UPDATE jobs SET class='divergence', kind='candidate_accepts',
+                       candidate_verdict='passed' WHERE request_id='second'""")
+        report = self.audit()
+        self.assertFalse(report.gate_passed)
+        self.assertEqual(report.soundness_critical_divergences, 1)
+        self.assertEqual(report.compared_jobs, 2)
+        self.change("""UPDATE jobs SET class='inconclusive',kind='not_mirrored',followed=0,
+                       candidate_verdict=NULL WHERE request_id='second'""")
+        self.change("""UPDATE submissions SET class='inconclusive',kind='plan_unavailable'
+                       WHERE request_id='second'""")
+        report = self.audit()
+        self.assertEqual(report.plan_unavailable_inconclusive, 1)
+        self.assertEqual(report.other_inconclusive, 0)
+        self.assertFalse(report.gate_passed)
+        self.assertFalse(self.drain().ready_to_switch)
+
+    def test_outgoing_metrics_are_not_optional_or_coerced(self):
+        for key in self.empty:
+            stats = self.empty.copy()
+            del stats[key]
+            with self.subTest(missing=key):
+                self.assertFalse(check_d12_drain_ready(
+                    stats, shadow_db_path=self.path, now_ms=self.now).ready_to_switch)
+        for key in ("queued_jobs", "leased_jobs", "busy_slots", "active_leases",
+                    "pending_quarantine_notices"):
+            for value in [2, False, -1, "0", 0.0, None]:
+                with self.subTest(key=key, value=value):
+                    self.assertFalse(self.drain(**{key: value}).ready_to_switch)
+        self.assertFalse(self.drain(dispatch_stopped=False).ready_to_switch)
+        self.assertFalse(self.drain(sampled_at_ms=self.now + 1).ready_to_switch)
+        stale = self.drain(sampled_at_ms=self.now - 60_001)
+        self.assertFalse(stale.ready_to_switch)
+        self.assertIsNone(stale.outgoing_queued_jobs)
+        self.assertFalse(check_d12_drain_ready(self.empty, now_ms=self.now).ready_to_switch)
+
+    def test_unknown_corrupt_lost_and_unlinked_evidence(self):
+        for sql in [
+            "UPDATE lost SET count=1",
+            "DELETE FROM lost",
+            "UPDATE jobs SET followed=0",
+            "UPDATE jobs SET class='expected',kind='primary_undecided'",
+            "UPDATE jobs SET class='unexpected'",
+            "DELETE FROM submissions WHERE lane='AXIOMS'",
+            "UPDATE submissions SET class=NULL",
+            "UPDATE submissions SET request_id='orphan' WHERE id=1",
+            "UPDATE submissions SET kind='refused'",
+            "UPDATE submissions SET primary_status=403",
+            "DROP TABLE lost",
+            "DROP TABLE jobs",
+            "DROP TABLE submissions",
+        ]:
+            with self.subTest(sql=sql):
+                restore = '\n'.join(self.db.iterdump())
+                self.change(sql)
+                self.assertFalse(self.audit().gate_passed)
+                self.assertFalse(self.drain().ready_to_switch)
+                self.db.executescript("DROP TABLE IF EXISTS jobs; DROP TABLE IF EXISTS submissions;"
+                                      "DROP TABLE IF EXISTS lost;" + restore)
+
+    def test_missing_and_corrupt_db_are_unknown_and_never_created(self):
+        bad = self.path.parent / "invalid.db"
+        bad.write_bytes(b"not a sqlite journal")
+        for path in (bad, self.path.parent / "missing.db"):
+            report = audit_shadow_window(path, min_compared=3, evidence=self.metrics, now_ms=self.now)
+            self.assertFalse(report.gate_passed)
+            self.assertIsNone(report.lost_observations)
+            drain = check_d12_drain_ready(self.empty, shadow_db_path=path, now_ms=self.now)
+            self.assertFalse(drain.ready_to_switch)
+            self.assertIsNone(drain.shadow_inflight_jobs)
+        self.assertFalse((self.path.parent / "missing.db").exists())
+
+
+class CeremonyTests(unittest.TestCase):
     def test_ceremony_enforces_strictly_disjoint_multiparty_keys(self) -> None:
         good = CeremonySpec(
             update_root_pubkeys=(_hex_key(1), _hex_key(2), _hex_key(3)),

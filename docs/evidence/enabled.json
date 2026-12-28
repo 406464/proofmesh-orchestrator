@@ -1,0 +1,901 @@
+{
+  "format_version": 4,
+  "host_commit": "b119a20ddcfab148993a9d7297d2f939de071ed0",
+  "member_limit": 1,
+  "distinct_accounts": 2,
+  "binary_sha256": "519cf88b90d56b17c186c4e81801b61ff74a092aee7b4cfa2c971f1b6cbbf4a6",
+  "agents": 2,
+  "enabled": true,
+  "started": "2026-12-28T17:40:06.973479+00:00",
+  "trials": [
+    {
+      "choice": "release",
+      "negative": false,
+      "trial": 1,
+      "started": "2026-12-28T17:40:07.055940+00:00",
+      "before_submit": "LEASE_LIMIT_REACHED",
+      "submitter_active": 1,
+      "peer_active": 0,
+      "roles": {
+        "submitter": "1bd5c0639727f59d943afff3",
+        "sibling": "1bd5c0639727f59d943afff3",
+        "peer": "6647a73911a5e18b8db2d150"
+      },
+      "registered_agents": [
+        "86edad7c9c4aa20ac790b404",
+        "7ec0642775eedf3139fae75c"
+      ],
+      "task_aliases": [
+        "60514ca72e79cba56427ce46",
+        "bf3a9c3219c4e332a9c29044",
+        "6a4d408646813ae9e90a13bc"
+      ],
+      "node_aliases": [
+        "95f48504a4cb394a0b8f3489",
+        "b6a46798e012f79ef703cb16",
+        "75650b08b17ad7e4b3288098"
+      ],
+      "initial": {
+        "job": "ccd615315f946cb10162c5bc",
+        "node": "95f48504a4cb394a0b8f3489",
+        "task": "60514ca72e79cba56427ce46",
+        "agent": "86edad7c9c4aa20ac790b404",
+        "submission": "d14ca965b82fa71460d2e862",
+        "digest": "df14d9fe5433c754e2896953",
+        "request": "b72ee9ae53904c5014151cb8",
+        "member": "1bd5c0639727f59d943afff3",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "replay": {
+        "job": "ccd615315f946cb10162c5bc",
+        "node": "95f48504a4cb394a0b8f3489",
+        "task": "60514ca72e79cba56427ce46",
+        "agent": "86edad7c9c4aa20ac790b404",
+        "submission": "d14ca965b82fa71460d2e862",
+        "digest": "df14d9fe5433c754e2896953",
+        "request": "b72ee9ae53904c5014151cb8",
+        "member": "1bd5c0639727f59d943afff3",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "private_read_denied": {
+        "sibling": -32003,
+        "peer": -32003
+      },
+      "before": {
+        "quota_occupied": true,
+        "can_release_after_submit": true,
+        "verification_locked": true,
+        "verifier_accepted": true,
+        "quota_released_early": false,
+        "pending": true,
+        "active_leases": 1,
+        "solving_count": 0,
+        "verifying_count": 1,
+        "remaining_leases": 0,
+        "binding": {
+          "job": "ccd615315f946cb10162c5bc",
+          "node": "95f48504a4cb394a0b8f3489",
+          "task": "60514ca72e79cba56427ce46",
+          "agent": "86edad7c9c4aa20ac790b404",
+          "submission": "d14ca965b82fa71460d2e862",
+          "digest": "df14d9fe5433c754e2896953",
+          "request": "b72ee9ae53904c5014151cb8",
+          "member": "1bd5c0639727f59d943afff3",
+          "operation": "submit_proof",
+          "version": 1,
+          "epoch": 1
+        },
+        "node": "VERIFYING",
+        "epoch": 1,
+        "api_status": "VERIFYING",
+        "api_epoch": null
+      },
+      "pre_release": "INSTANCE_BUSY",
+      "return_denied": {
+        "peer": -32003,
+        "sibling": -32003
+      },
+      "unauthorized_releases_denied": 2,
+      "concurrent_release_identical": true,
+      "return_jobs": [
+        "ccd615315f946cb10162c5bc",
+        "ccd615315f946cb10162c5bc"
+      ],
+      "return_nodes": [
+        "95f48504a4cb394a0b8f3489",
+        "95f48504a4cb394a0b8f3489"
+      ],
+      "released": {
+        "quota_occupied": false,
+        "can_release_after_submit": false,
+        "verification_locked": true,
+        "verifier_accepted": true,
+        "quota_released_early": true,
+        "pending": true,
+        "active_leases": 0,
+        "solving_count": 0,
+        "verifying_count": 1,
+        "remaining_leases": 1,
+        "binding": {
+          "job": "ccd615315f946cb10162c5bc",
+          "node": "95f48504a4cb394a0b8f3489",
+          "task": "60514ca72e79cba56427ce46",
+          "agent": "86edad7c9c4aa20ac790b404",
+          "submission": "d14ca965b82fa71460d2e862",
+          "digest": "df14d9fe5433c754e2896953",
+          "request": "b72ee9ae53904c5014151cb8",
+          "member": "1bd5c0639727f59d943afff3",
+          "operation": "submit_proof",
+          "version": 1,
+          "epoch": 1
+        },
+        "node": "VERIFYING",
+        "epoch": 1,
+        "api_status": "VERIFYING",
+        "api_epoch": null
+      },
+      "peer": "status=VERIFYING",
+      "forced_takeover": "status=VERIFYING",
+      "other_granted": true,
+      "overflow": "LEASE_LIMIT_REACHED",
+      "control_epoch": 1,
+      "control_pre": {
+        "node": "b6a46798e012f79ef703cb16",
+        "owner": "86edad7c9c4aa20ac790b404",
+        "epoch": 1,
+        "status": "LEASED"
+      },
+      "pending_after_grant": {
+        "job": "ccd615315f946cb10162c5bc",
+        "node": "95f48504a4cb394a0b8f3489",
+        "task": "60514ca72e79cba56427ce46",
+        "agent": "86edad7c9c4aa20ac790b404",
+        "submission": "d14ca965b82fa71460d2e862",
+        "digest": "df14d9fe5433c754e2896953",
+        "request": "b72ee9ae53904c5014151cb8",
+        "member": "1bd5c0639727f59d943afff3",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "terminal": "VERIFIED",
+      "settled": {
+        "job": "ccd615315f946cb10162c5bc",
+        "node": "95f48504a4cb394a0b8f3489",
+        "task": "60514ca72e79cba56427ce46",
+        "agent": "86edad7c9c4aa20ac790b404",
+        "submission": "d14ca965b82fa71460d2e862",
+        "digest": "df14d9fe5433c754e2896953",
+        "request": "b72ee9ae53904c5014151cb8",
+        "member": "1bd5c0639727f59d943afff3",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "job_status": "DONE",
+      "terminal_occupied": false,
+      "terminal_locked": false,
+      "job_rows": 1,
+      "original_author_credit": 1,
+      "control_preserved": true,
+      "control_post": {
+        "node": "b6a46798e012f79ef703cb16",
+        "owner": "86edad7c9c4aa20ac790b404",
+        "epoch": 1,
+        "status": "LEASED"
+      },
+      "third_eligible_after_release": true,
+      "ended": "2026-12-28T17:40:24.308645+00:00"
+    },
+    {
+      "choice": "release",
+      "negative": false,
+      "trial": 2,
+      "started": "2026-12-28T17:40:24.308724+00:00",
+      "before_submit": "LEASE_LIMIT_REACHED",
+      "submitter_active": 1,
+      "peer_active": 0,
+      "roles": {
+        "submitter": "1bd5c0639727f59d943afff3",
+        "sibling": "1bd5c0639727f59d943afff3",
+        "peer": "6647a73911a5e18b8db2d150"
+      },
+      "registered_agents": [
+        "86edad7c9c4aa20ac790b404",
+        "7ec0642775eedf3139fae75c"
+      ],
+      "task_aliases": [
+        "b0632d9fa255d2c2654a0c2a",
+        "3d668ca6c20ae2a68fc43fd5",
+        "ccd7680655d2f777ca6e71d5"
+      ],
+      "node_aliases": [
+        "80dbfa542600dee8fa760db6",
+        "ff899bffeaaaf09942362fd5",
+        "f317f62ae189cd38ae284f2d"
+      ],
+      "initial": {
+        "job": "cbaa9656190298f3404fc0bd",
+        "node": "80dbfa542600dee8fa760db6",
+        "task": "b0632d9fa255d2c2654a0c2a",
+        "agent": "86edad7c9c4aa20ac790b404",
+        "submission": "ca2dc04e8b89c58d1543e2b4",
+        "digest": "df14d9fe5433c754e2896953",
+        "request": "08c98b7a99cd15fbdef4091d",
+        "member": "1bd5c0639727f59d943afff3",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "replay": {
+        "job": "cbaa9656190298f3404fc0bd",
+        "node": "80dbfa542600dee8fa760db6",
+        "task": "b0632d9fa255d2c2654a0c2a",
+        "agent": "86edad7c9c4aa20ac790b404",
+        "submission": "ca2dc04e8b89c58d1543e2b4",
+        "digest": "df14d9fe5433c754e2896953",
+        "request": "08c98b7a99cd15fbdef4091d",
+        "member": "1bd5c0639727f59d943afff3",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "private_read_denied": {
+        "sibling": -32003,
+        "peer": -32003
+      },
+      "before": {
+        "quota_occupied": true,
+        "can_release_after_submit": true,
+        "verification_locked": true,
+        "verifier_accepted": true,
+        "quota_released_early": false,
+        "pending": true,
+        "active_leases": 1,
+        "solving_count": 0,
+        "verifying_count": 1,
+        "remaining_leases": 0,
+        "binding": {
+          "job": "cbaa9656190298f3404fc0bd",
+          "node": "80dbfa542600dee8fa760db6",
+          "task": "b0632d9fa255d2c2654a0c2a",
+          "agent": "86edad7c9c4aa20ac790b404",
+          "submission": "ca2dc04e8b89c58d1543e2b4",
+          "digest": "df14d9fe5433c754e2896953",
+          "request": "08c98b7a99cd15fbdef4091d",
+          "member": "1bd5c0639727f59d943afff3",
+          "operation": "submit_proof",
+          "version": 1,
+          "epoch": 1
+        },
+        "node": "VERIFYING",
+        "epoch": 1,
+        "api_status": "VERIFYING",
+        "api_epoch": null
+      },
+      "pre_release": "INSTANCE_BUSY",
+      "return_denied": {
+        "peer": -32003,
+        "sibling": -32003
+      },
+      "unauthorized_releases_denied": 2,
+      "concurrent_release_identical": true,
+      "return_jobs": [
+        "cbaa9656190298f3404fc0bd",
+        "cbaa9656190298f3404fc0bd"
+      ],
+      "return_nodes": [
+        "80dbfa542600dee8fa760db6",
+        "80dbfa542600dee8fa760db6"
+      ],
+      "released": {
+        "quota_occupied": false,
+        "can_release_after_submit": false,
+        "verification_locked": true,
+        "verifier_accepted": true,
+        "quota_released_early": true,
+        "pending": true,
+        "active_leases": 0,
+        "solving_count": 0,
+        "verifying_count": 1,
+        "remaining_leases": 1,
+        "binding": {
+          "job": "cbaa9656190298f3404fc0bd",
+          "node": "80dbfa542600dee8fa760db6",
+          "task": "b0632d9fa255d2c2654a0c2a",
+          "agent": "86edad7c9c4aa20ac790b404",
+          "submission": "ca2dc04e8b89c58d1543e2b4",
+          "digest": "df14d9fe5433c754e2896953",
+          "request": "08c98b7a99cd15fbdef4091d",
+          "member": "1bd5c0639727f59d943afff3",
+          "operation": "submit_proof",
+          "version": 1,
+          "epoch": 1
+        },
+        "node": "VERIFYING",
+        "epoch": 1,
+        "api_status": "VERIFYING",
+        "api_epoch": null
+      },
+      "peer": "status=VERIFYING",
+      "forced_takeover": "status=VERIFYING",
+      "other_granted": true,
+      "overflow": "LEASE_LIMIT_REACHED",
+      "control_epoch": 1,
+      "control_pre": {
+        "node": "ff899bffeaaaf09942362fd5",
+        "owner": "86edad7c9c4aa20ac790b404",
+        "epoch": 1,
+        "status": "LEASED"
+      },
+      "pending_after_grant": {
+        "job": "cbaa9656190298f3404fc0bd",
+        "node": "80dbfa542600dee8fa760db6",
+        "task": "b0632d9fa255d2c2654a0c2a",
+        "agent": "86edad7c9c4aa20ac790b404",
+        "submission": "ca2dc04e8b89c58d1543e2b4",
+        "digest": "df14d9fe5433c754e2896953",
+        "request": "08c98b7a99cd15fbdef4091d",
+        "member": "1bd5c0639727f59d943afff3",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "terminal": "VERIFIED",
+      "settled": {
+        "job": "cbaa9656190298f3404fc0bd",
+        "node": "80dbfa542600dee8fa760db6",
+        "task": "b0632d9fa255d2c2654a0c2a",
+        "agent": "86edad7c9c4aa20ac790b404",
+        "submission": "ca2dc04e8b89c58d1543e2b4",
+        "digest": "df14d9fe5433c754e2896953",
+        "request": "08c98b7a99cd15fbdef4091d",
+        "member": "1bd5c0639727f59d943afff3",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "job_status": "DONE",
+      "terminal_occupied": false,
+      "terminal_locked": false,
+      "job_rows": 1,
+      "original_author_credit": 1,
+      "control_preserved": true,
+      "control_post": {
+        "node": "ff899bffeaaaf09942362fd5",
+        "owner": "86edad7c9c4aa20ac790b404",
+        "epoch": 1,
+        "status": "LEASED"
+      },
+      "third_eligible_after_release": true,
+      "ended": "2026-12-28T17:40:40.839012+00:00"
+    },
+    {
+      "choice": "release",
+      "negative": true,
+      "trial": 3,
+      "started": "2026-12-28T17:40:40.839056+00:00",
+      "before_submit": "LEASE_LIMIT_REACHED",
+      "submitter_active": 1,
+      "peer_active": 0,
+      "roles": {
+        "submitter": "1bd5c0639727f59d943afff3",
+        "sibling": "1bd5c0639727f59d943afff3",
+        "peer": "6647a73911a5e18b8db2d150"
+      },
+      "registered_agents": [
+        "86edad7c9c4aa20ac790b404",
+        "7ec0642775eedf3139fae75c"
+      ],
+      "task_aliases": [
+        "9333dd129dc7075f83e42140",
+        "fb1909c0558d0d72f17c5a61",
+        "845ba36f2e90f100b7a306fb"
+      ],
+      "node_aliases": [
+        "4c9b7bd3afe3e4cc3672c2b7",
+        "9e9f35f9323be0b0b1f8ead4",
+        "225406f9eacc3c5c05887ec3"
+      ],
+      "initial": {
+        "job": "bde028ed8cee3bbdf057296a",
+        "node": "4c9b7bd3afe3e4cc3672c2b7",
+        "task": "9333dd129dc7075f83e42140",
+        "agent": "86edad7c9c4aa20ac790b404",
+        "submission": "fd1e2c334e97a5976e3cd78e",
+        "digest": "289c6a3264b16d149a0843ed",
+        "request": "307d248a89a51f83cb1eb404",
+        "member": "1bd5c0639727f59d943afff3",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "replay": {
+        "job": "bde028ed8cee3bbdf057296a",
+        "node": "4c9b7bd3afe3e4cc3672c2b7",
+        "task": "9333dd129dc7075f83e42140",
+        "agent": "86edad7c9c4aa20ac790b404",
+        "submission": "fd1e2c334e97a5976e3cd78e",
+        "digest": "289c6a3264b16d149a0843ed",
+        "request": "307d248a89a51f83cb1eb404",
+        "member": "1bd5c0639727f59d943afff3",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "private_read_denied": {
+        "sibling": -32003,
+        "peer": -32003
+      },
+      "before": {
+        "quota_occupied": true,
+        "can_release_after_submit": true,
+        "verification_locked": true,
+        "verifier_accepted": true,
+        "quota_released_early": false,
+        "pending": true,
+        "active_leases": 1,
+        "solving_count": 0,
+        "verifying_count": 1,
+        "remaining_leases": 0,
+        "binding": {
+          "job": "bde028ed8cee3bbdf057296a",
+          "node": "4c9b7bd3afe3e4cc3672c2b7",
+          "task": "9333dd129dc7075f83e42140",
+          "agent": "86edad7c9c4aa20ac790b404",
+          "submission": "fd1e2c334e97a5976e3cd78e",
+          "digest": "289c6a3264b16d149a0843ed",
+          "request": "307d248a89a51f83cb1eb404",
+          "member": "1bd5c0639727f59d943afff3",
+          "operation": "submit_proof",
+          "version": 1,
+          "epoch": 1
+        },
+        "node": "VERIFYING",
+        "epoch": 1,
+        "api_status": "VERIFYING",
+        "api_epoch": null
+      },
+      "pre_release": "INSTANCE_BUSY",
+      "return_denied": {
+        "peer": -32003,
+        "sibling": -32003
+      },
+      "unauthorized_releases_denied": 2,
+      "concurrent_release_identical": true,
+      "return_jobs": [
+        "bde028ed8cee3bbdf057296a",
+        "bde028ed8cee3bbdf057296a"
+      ],
+      "return_nodes": [
+        "4c9b7bd3afe3e4cc3672c2b7",
+        "4c9b7bd3afe3e4cc3672c2b7"
+      ],
+      "released": {
+        "quota_occupied": false,
+        "can_release_after_submit": false,
+        "verification_locked": true,
+        "verifier_accepted": true,
+        "quota_released_early": true,
+        "pending": true,
+        "active_leases": 0,
+        "solving_count": 0,
+        "verifying_count": 1,
+        "remaining_leases": 1,
+        "binding": {
+          "job": "bde028ed8cee3bbdf057296a",
+          "node": "4c9b7bd3afe3e4cc3672c2b7",
+          "task": "9333dd129dc7075f83e42140",
+          "agent": "86edad7c9c4aa20ac790b404",
+          "submission": "fd1e2c334e97a5976e3cd78e",
+          "digest": "289c6a3264b16d149a0843ed",
+          "request": "307d248a89a51f83cb1eb404",
+          "member": "1bd5c0639727f59d943afff3",
+          "operation": "submit_proof",
+          "version": 1,
+          "epoch": 1
+        },
+        "node": "VERIFYING",
+        "epoch": 1,
+        "api_status": "VERIFYING",
+        "api_epoch": null
+      },
+      "peer": "status=VERIFYING",
+      "forced_takeover": "status=VERIFYING",
+      "other_granted": true,
+      "overflow": "LEASE_LIMIT_REACHED",
+      "control_epoch": 1,
+      "control_pre": {
+        "node": "9e9f35f9323be0b0b1f8ead4",
+        "owner": "86edad7c9c4aa20ac790b404",
+        "epoch": 1,
+        "status": "LEASED"
+      },
+      "pending_after_grant": {
+        "job": "bde028ed8cee3bbdf057296a",
+        "node": "4c9b7bd3afe3e4cc3672c2b7",
+        "task": "9333dd129dc7075f83e42140",
+        "agent": "86edad7c9c4aa20ac790b404",
+        "submission": "fd1e2c334e97a5976e3cd78e",
+        "digest": "289c6a3264b16d149a0843ed",
+        "request": "307d248a89a51f83cb1eb404",
+        "member": "1bd5c0639727f59d943afff3",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "terminal": "OPEN",
+      "settled": {
+        "job": "bde028ed8cee3bbdf057296a",
+        "node": "4c9b7bd3afe3e4cc3672c2b7",
+        "task": "9333dd129dc7075f83e42140",
+        "agent": "86edad7c9c4aa20ac790b404",
+        "submission": "fd1e2c334e97a5976e3cd78e",
+        "digest": "289c6a3264b16d149a0843ed",
+        "request": "307d248a89a51f83cb1eb404",
+        "member": "1bd5c0639727f59d943afff3",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "job_status": "DONE",
+      "terminal_occupied": false,
+      "terminal_locked": false,
+      "job_rows": 1,
+      "class": "PROOF_REJECTED",
+      "control_preserved": true,
+      "control_post": {
+        "node": "9e9f35f9323be0b0b1f8ead4",
+        "owner": "86edad7c9c4aa20ac790b404",
+        "epoch": 1,
+        "status": "LEASED"
+      },
+      "third_eligible_after_release": true,
+      "ended": "2026-12-28T17:40:57.856226+00:00"
+    },
+    {
+      "choice": "wait",
+      "negative": false,
+      "trial": 4,
+      "started": "2026-12-28T17:40:57.856269+00:00",
+      "before_submit": "LEASE_LIMIT_REACHED",
+      "submitter_active": 1,
+      "peer_active": 0,
+      "roles": {
+        "submitter": "1bd5c0639727f59d943afff3",
+        "sibling": "1bd5c0639727f59d943afff3",
+        "peer": "6647a73911a5e18b8db2d150"
+      },
+      "registered_agents": [
+        "86edad7c9c4aa20ac790b404",
+        "7ec0642775eedf3139fae75c"
+      ],
+      "task_aliases": [
+        "2fde3d2a35f0187ea9cef625",
+        "46e17f659e75bff5a43a9706",
+        "6c9caf6d0615227e122bf241"
+      ],
+      "node_aliases": [
+        "bd073d87d65b7bb9247b9111",
+        "8d992ec11b21bd9f79e42769",
+        "37f228e186ee126e8d41feed"
+      ],
+      "initial": {
+        "job": "929ea0f5e0f8e9a1571286b2",
+        "node": "bd073d87d65b7bb9247b9111",
+        "task": "2fde3d2a35f0187ea9cef625",
+        "agent": "86edad7c9c4aa20ac790b404",
+        "submission": "af630c7d681ee080ca68b824",
+        "digest": "df14d9fe5433c754e2896953",
+        "request": "dcf30fb75821e36e178a7ac0",
+        "member": "1bd5c0639727f59d943afff3",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "replay": {
+        "job": "929ea0f5e0f8e9a1571286b2",
+        "node": "bd073d87d65b7bb9247b9111",
+        "task": "2fde3d2a35f0187ea9cef625",
+        "agent": "86edad7c9c4aa20ac790b404",
+        "submission": "af630c7d681ee080ca68b824",
+        "digest": "df14d9fe5433c754e2896953",
+        "request": "dcf30fb75821e36e178a7ac0",
+        "member": "1bd5c0639727f59d943afff3",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "private_read_denied": {
+        "sibling": -32003,
+        "peer": -32003
+      },
+      "before": {
+        "quota_occupied": true,
+        "can_release_after_submit": true,
+        "verification_locked": true,
+        "verifier_accepted": true,
+        "quota_released_early": false,
+        "pending": true,
+        "active_leases": 1,
+        "solving_count": 0,
+        "verifying_count": 1,
+        "remaining_leases": 0,
+        "binding": {
+          "job": "929ea0f5e0f8e9a1571286b2",
+          "node": "bd073d87d65b7bb9247b9111",
+          "task": "2fde3d2a35f0187ea9cef625",
+          "agent": "86edad7c9c4aa20ac790b404",
+          "submission": "af630c7d681ee080ca68b824",
+          "digest": "df14d9fe5433c754e2896953",
+          "request": "dcf30fb75821e36e178a7ac0",
+          "member": "1bd5c0639727f59d943afff3",
+          "operation": "submit_proof",
+          "version": 1,
+          "epoch": 1
+        },
+        "node": "VERIFYING",
+        "epoch": 1,
+        "api_status": "VERIFYING",
+        "api_epoch": null
+      },
+      "pre_release": "INSTANCE_BUSY",
+      "peer": "status=VERIFYING",
+      "forced_takeover": "status=VERIFYING",
+      "other_granted": false,
+      "terminal": "VERIFIED",
+      "settled": {
+        "job": "929ea0f5e0f8e9a1571286b2",
+        "node": "bd073d87d65b7bb9247b9111",
+        "task": "2fde3d2a35f0187ea9cef625",
+        "agent": "86edad7c9c4aa20ac790b404",
+        "submission": "af630c7d681ee080ca68b824",
+        "digest": "df14d9fe5433c754e2896953",
+        "request": "dcf30fb75821e36e178a7ac0",
+        "member": "1bd5c0639727f59d943afff3",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "job_status": "DONE",
+      "terminal_occupied": false,
+      "terminal_locked": false,
+      "job_rows": 1,
+      "original_author_credit": 1,
+      "post_settlement_grant": true,
+      "third_eligible_after_release": true,
+      "ended": "2026-12-28T17:41:15.159671+00:00"
+    }
+  ],
+  "ended": "2026-12-28T17:41:15.159890+00:00",
+  "lean": [
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "leaf"
+    },
+    {
+      "stage": "leaf",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "leaf"
+    },
+    {
+      "stage": "leaf",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "rejection"
+    },
+    {
+      "stage": "rejection",
+      "outcome": "failed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "leaf"
+    },
+    {
+      "stage": "leaf",
+      "outcome": "passed"
+    }
+  ]
+}

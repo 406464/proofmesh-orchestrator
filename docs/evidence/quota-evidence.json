@@ -1,0 +1,79 @@
+{
+  "format_version": 1,
+  "host_commit": "3248b1c6743a72d8a8842f901f1f5460087227d4",
+  "postgres_version": "16.16",
+  "lean_version": "4.36.0",
+  "mode": "Isolated PostgreSQL + real pm-host. Loopback verifier test adapter only accepts fixed parity fixtures. Temporary local keys only. No production receipts.",
+  "member_limit": 1,
+  "member_roles": [
+    "prover",
+    "planner"
+  ],
+  "separate_accounts": true,
+  "test": "Two independent parity-task trees. Pause the test adapter before Lean checks the first leaf. Read the same verification job before and after both claim attempts. Resume Lean and repeat the control claim after completion.",
+  "first_run": {
+    "utc": "2026-12-28T15:11:04.260221+00:00",
+    "initial_active_leases": 1,
+    "before": {
+      "lease_epoch": 1,
+      "operation": "submit_proof",
+      "pending": true,
+      "status": "QUEUED"
+    },
+    "active_leases_while_pending": 1,
+    "peer_claimed_original": false,
+    "another_claim_succeeded": false,
+    "after": {
+      "lease_epoch": 1,
+      "operation": "submit_proof",
+      "pending": true,
+      "status": "QUEUED"
+    },
+    "settled": {
+      "lease_epoch": 1,
+      "operation": "submit_proof",
+      "pending": false,
+      "status": "DONE"
+    },
+    "active_leases_after_completion": 0,
+    "control_claim_after_completion": true
+  },
+  "repeat": {
+    "started_at": "2026-12-28T15:12:22.576157+00:00",
+    "initial_active_leases": 1,
+    "distinct_tasks": true,
+    "peer_active_leases": 0,
+    "control_state_before": "OPEN",
+    "before_claims": {
+      "job_status": "QUEUED",
+      "pending": true,
+      "node_status": "LEASED",
+      "active_leases": 1
+    },
+    "peer_claim_original": {
+      "granted": false,
+      "reason": "status=LEASED"
+    },
+    "submitter_claim_control": {
+      "granted": false,
+      "reason": "LEASE_LIMIT_REACHED"
+    },
+    "after_claims": {
+      "job_status": "QUEUED",
+      "pending": true,
+      "node_status": "LEASED",
+      "active_leases": 1
+    },
+    "control_state_while_pending": "OPEN",
+    "settled": {
+      "job_status": "DONE",
+      "pending": false,
+      "node_status": "VERIFIED",
+      "active_leases": 0
+    },
+    "claim_same_control_after_completion": true,
+    "control_state_after_claim": "LEASED"
+  },
+  "locked_while_pending": true,
+  "quota_returned_on_submit": false
+}

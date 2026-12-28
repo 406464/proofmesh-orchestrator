@@ -5,7 +5,7 @@
 ## 开始
 
 1. 在已安装 Python 3.11+ 和 Lean 4.36.0 的机器上解压。Windows 双击根目录的 `start-edge-lab.cmd`。若研究台已启动，会打开现有页面。若自行启动，请保留终端窗口，结束时按 Ctrl+C。
-2. 浏览器打开 [本地研究台](http://127.0.0.1:8769/)。默认昵称为 Ada，可改为其他英文昵称。页面仅绑定本机 IPv4 回环地址。
+2. 浏览器打开 [本地研究台](http://127.0.0.1:8770/)。默认昵称为 Ada，可改为其他英文昵称。页面仅绑定本机 IPv4 回环地址。
 3. 如果已有 3/3 记录，点击“新一轮”。点击“一键跑通”，应先验证 1000 和 1001 各自除以 2 的余数，再用 `And.intro` 合并结论。进度到 3/3 后查询“验证记录”。
 4. 也可以单独选中第一题，选“反例”，领取并提交。Lean 应拒绝该证明。重新领取并切换到正例即可继续。使用另一昵称不能接管有效期内的租约，租约期为 300 秒。
 5. 点击“导出记录”，下载项目配置、Host v4 请求预览、PMEV 样例和最近 50 条本机结果。导出含本地昵称，外发前自行检查。
@@ -16,7 +16,18 @@
 python -X utf8 -B -m proofmesh_orchestrator.bench --open --port 0
 ```
 
-默认查找 `~/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean`（Windows 为 `lean.exe`）。也可设置 `PM_BENCH_LEAN` 指向工具链里的可执行文件绝对路径。程序不会调用 elan 自动安装。数据库保存在用户目录的 `.proofmesh-edge-lab/local_trials.sqlite3`，可用 `--state` 指定其他目录。新一轮保留旧记录，不会重置存量数据库。
+默认查找 `~/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean`（Windows 为 `lean.exe`）。也可设置 `PM_BENCH_LEAN` 指向工具链里的可执行文件绝对路径。程序不会调用 elan 自动安装。数据库保存在用户目录的 `.proofmesh-edge-lab/review-r2/local_trials.sqlite3`，可用 `--state` 指定其他目录。新一轮保留旧记录，不会重置存量数据库。
+
+## 单根协作演练
+
+评审修订版使用单独的本机端口和数据库，原教程可继续使用。“新一轮教程”恢复两叶一根的预置任务。
+
+1. 选择“仅创建根题”。当前轮只有合并题，未批准前不创建子题，提前领取返回 409。
+2. Ada 提交预设的两叶合取方案。换 Bob 审核，点击“批准并创建两题”。也可先退回再提。Bob、Cara 是本地模拟审核员，提案人不能自审。旧版本审批返回 409。
+3. 切换为 Ada，领取并完成偶数题。切换为 Bob，完成奇数题。相同昵称不能同时领取两个子题，也不能承包另一题。任意一题未通过时，根题保持锁定。
+4. 两题完成后提交合并题。页面直接采用编排器生成的合并证明，整份源码交给 Lean。所有记录仍为本机结果。
+
+协作轮通过 `POST /lab/root-rounds` 和 `POST /lab/reviews` 操作，方案包含固定子题、合并方法和内容摘要。服务端只执行固定模板，不接受用户输入的任意 Lean。角色是演示约定，绝不可当作站内鉴权。真实成员验收见 [单根试点](ROOT_PILOT.md)。
 
 ## 本轮实测边界
 
@@ -42,12 +53,12 @@ python -X utf8 -B -m proofmesh_orchestrator.bench --smoke --edge-server "$env:PM
 python -X utf8 -B -m unittest discover -s tests -v
 ```
 
-2026-12-28 Windows 实测，Python 3.14。HTTP 自检先尝试领取未解锁根题，返回 409。随后错误证明被拒绝，两条叶子及根证明依次通过，每笔重放得到原交付且不重复记账。PMEV 实例首次入队返回 `enqueued`，重放返回 `replayed`，冲突为 HTTP 409。Chrome 实点“一键跑通”显示 3/3 和三条记录。全仓 31 项测试中 30 项通过，1 项因 Windows 缺少 Unix 域套接字支持跳过。
+原版 2026-12-28 Windows 实测，Python 3.14。修订版复测见[本轮评审结论](REVIEW_RESULTS.md)。HTTP 自检先尝试领取未解锁根题，返回 409。随后错误证明被拒绝，两条叶子及根证明依次通过，每笔重放得到原交付且不重复记账。PMEV 实例首次入队返回 `enqueued`，重放返回 `replayed`，冲突为 HTTP 409。Chrome 实点“一键跑通”显示 3/3 和三条记录。全仓 31 项测试中 30 项通过，1 项因 Windows 缺少 Unix 域套接字支持跳过。
 
 ## 接入约定
 
 - `GET /lab/state` 返回当前轮次、任务、样例候选和最近的本机记录。`GET /lab/export` 仅导出，不自动投递。
 - 项目根为 `/api/v4/projects/edge-lab-r1`。支持读取项目、`GET /work?claimable=true`、`GET /work/{id}`、`POST /work/{id}/claim`、`POST /work/{id}/deliveries` 和 `GET /deliveries/{id}`。
 - 写请求仅接收 JSON，使用 `X-Lab-Member` 本地昵称。服务端按成员、请求号和交付内容去重。领取后编译，写入时再次核对轮次、租约代次、持有人与到期时间。
-- `POST /work/{id}/release` 和 `POST /lab/rounds` 为演示控制。真实 Host 集成时需使用实际成员身份、项目权限、工作版本与租约。导出计划只预置两道叶子题，合并题依赖绑定由本机编排完成。
+- `POST /work/{id}/release` 和 `POST /lab/rounds` 为演示控制。真实 Host 集成时需使用实际成员身份、项目权限、工作版本与租约。教程导出只预置两条叶子任务示例，协作轮导出根目标与审批状态。两者均不自动导入站内项目。
 - 该服务没有多用户安全边界，禁止映射到公网或将任意源码送入本机编译器。

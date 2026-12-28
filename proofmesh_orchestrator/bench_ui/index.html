@@ -20,7 +20,7 @@
 <div class="eyebrow"><span class="tag">独立项目</span> <code>edge-lab-r1</code> <span class="barline"></span> <span id="round">第 1 轮</span></div>
 <h1>边缘验证试验田</h1>
 <p>验证两个相邻自然数的奇偶性，再把两条证明合并为一个定理。</p>
-<div class="actions"><button id="auto" class="primary"><span class="play">▶</span> 一键跑通</button><button id="restart">新一轮</button><a class="link" download href="/lab/export">导出记录 ↓</a></div>
+<div class="actions"><button id="auto" class="primary"><span class="play">▶</span> 一键跑通</button><button id="root-only">仅创建根题</button><button id="restart">新一轮教程</button><a class="link" download href="/lab/export">导出记录 ↓</a></div>
 </div>
 <div class="graph">
 <div class="graph-head"><b>证明依赖</b><span id="progress">0 / 3 通过</span></div>
@@ -33,6 +33,14 @@
 </div>
 </section>
 <div class="env"><span id="lean">检查 Lean…</span><span id="edge">检查 PMEV…</span><span>Host 本地模拟</span><button id="about">接入说明 ↗</button></div>
+<section class="panel proposal" id="proposal" hidden>
+<div class="heading"><h2>协作演练</h2><span id="phase" class="badge"></span></div>
+<p id="summary"></p>
+<p id="review-info"></p>
+<div class="decisions">
+<span>切换演示昵称</span><button data-user="Ada">Ada</button><button data-user="Bob">Bob</button><button data-user="Cara">Cara</button>
+<button id="propose" class="primary">提交拆题方案</button><button id="reject">退回</button><button id="approve" class="primary">批准并创建两题</button>
+</div></section>
 <div id="notice" role="status" hidden></div>
 <nav><button class="active" id="tasks-tab">任务台</button><button id="log-tab">验证记录 <span id="count">0</span></button><button id="refresh" aria-label="刷新状态">↻ 刷新</button></nav>
 <section id="tasks" class="board">
@@ -52,7 +60,7 @@
 <p>此项目仅监听本机回环地址。昵称用于演示成员领取与租约隔离，无需登录。切换昵称可以检查另一名成员能否抢占任务。</p>
 <h3>本机 Lean</h3><p id="lean-detail"></p>
 <h3>Edge Verifier</h3><p id="edge-detail"></p>
-<h3>ProofMesh Host</h3><p>复用真实研究台清单，工作、租约和交付存储由本地 SQLite 模拟。导出的 JSON 含项目配置、两道叶子任务的 v4 请求示例和记录。合并题仅在本机组装。</p>
+<h3>ProofMesh Host</h3><p>复用真实研究台清单，工作、租约和交付存储由本地 SQLite 模拟。教程导出包含两道叶子的 v4 请求示例，协作轮导出包含根目标与本地提案状态。两种模式都不自动建站内任务。合并证明由编排器生成。</p>
 <p>本地通过的交付保留 <code>unverified</code> 和空签名。未向正式站点发送数据。</p></dialog>
-<dialog id="new-round"><h2>开始新一轮？</h2><p>任务进度将从头开始，历史记录保留。请先释放尚未提交的任务。</p><form method="dialog" class="actions"><button>取消</button><button id="confirm" class="primary">开始新一轮</button></form></dialog>
+<dialog id="new-round"><h2 id="new-title">开始新一轮教程？</h2><p id="new-info">任务进度将从头开始，历史记录保留。请先释放尚未提交的任务。</p><form method="dialog" class="actions"><button>取消</button><button id="confirm" class="primary">开始新一轮</button></form></dialog>
 </body></html>

@@ -74,7 +74,7 @@ class Handler(BaseHTTPRequestHandler):
                 member = self.headers.get("X-Lab-Member", "")
                 if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,23}", member) or member.lower().startswith("pmt_"):
                     raise Problem(422, "请使用 1–24 位本地昵称，以字母开头，不能使用令牌")
-                if any(type(data[k]) is not int for k in ("lease_epoch", "work_version", "expected_epoch", "round") if k in data):
+                if any(type(data[k]) is not int for k in ("lease_epoch", "work_version", "expected_epoch", "round", "revision") if k in data):
                     raise Problem(422, "版本和轮次必须是整数")
                 reply = self.mutate(path, data, member)
             else:
@@ -94,10 +94,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/lab/state":
             data = board.state()
             for item in data["items"]:
-                item["samples"] = [submission(item, "preview", negative=neg) for neg in (False, True)]
+                item["samples"] = ([submission(item, "preview", negative=neg) for neg in (False, True)]
+                                   if item["positive"] else [])
             return dict(data, lean=self.server.lean, edge=self.server.edge)
         if path == "/lab/export":
-            return dict(mode="local_only", plan=project_plan(), snapshot=board.state(),
+            snapshot = board.state()
+            return dict(mode="local_only", plan=project_plan(root_only=bool(snapshot["split"])), snapshot=snapshot,
                         lean=self.server.lean, edge=self.server.edge)
         if path == BASE:
             return dict(project_id=PROJECT, title=TITLE, owner_id="local", visibility="private",
@@ -119,8 +121,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def mutate(self, path, data, member):
         board = self.server.board
-        if path == "/lab/rounds":
-            return board.new_round(data.get("round"))
+        if path in ("/lab/rounds", "/lab/root-rounds"):
+            if set(data) != {"round"}:
+                raise Problem(422, "请输入当前轮次")
+            return board.new_round(data.get("round"), root_owner=member if path == "/lab/root-rounds" else None)
+        if path == "/lab/reviews":
+            return board.review(member, data)
         match = re.fullmatch(BASE + r"/work/([a-z0-9-]+)/(claim|release|deliveries)", path)
         if not match:
             raise Problem(404, "无此接口")
@@ -202,8 +208,8 @@ def smoke(base):
 def main(argv=None):
     p = argparse.ArgumentParser(description="ProofMesh 本机边缘验证试验田")
     p.add_argument("--open", action="store_true", help="open the local board in your browser")
-    p.add_argument("--port", type=int, default=8769, help="loopback port; 0 selects a free port")
-    p.add_argument("--state", type=Path, default=Path.home()/".proofmesh-edge-lab")
+    p.add_argument("--port", type=int, default=8770, help="loopback port; 0 selects a free port")
+    p.add_argument("--state", type=Path, default=Path.home()/".proofmesh-edge-lab"/"review-r2")
     p.add_argument("--edge-server", type=Path, help="path to a trusted local pmev-server for the protocol check")
     p.add_argument("--smoke", action="store_true", help="test in a temporary project, then exit")
     opts = p.parse_args(argv)

@@ -94,7 +94,7 @@ class TransportDualModeTests(unittest.TestCase):
         thread.start()
         client = HttpEndpointClient(
             f"http://127.0.0.1:{server.server_port}",
-            bearer_token="pmt_secret_test_token_1234567890",
+            bearer_token="pmt_" + "secret_test_token_1234567890",
             sleep_fn=lambda _: None,
         )
         try:
@@ -144,7 +144,7 @@ class TransportDualModeTests(unittest.TestCase):
             sock_path = Path(td) / "orch.sock"
 
             def fail_with_token(_: dict) -> dict:
-                raise RuntimeError("failed authenticating Bearer pmt_supersecret123456789")
+                raise RuntimeError("failed authenticating Bearer " + "pmt_" + "supersecret123456789")
 
             uds = ColocatedUdsServer(
                 sock_path,

@@ -1,0 +1,381 @@
+{
+  "format_version": 4,
+  "host_commit": "b119a20ddcfab148993a9d7297d2f939de071ed0",
+  "member_limit": 1,
+  "distinct_accounts": 2,
+  "binary_sha256": "519cf88b90d56b17c186c4e81801b61ff74a092aee7b4cfa2c971f1b6cbbf4a6",
+  "agents": 2,
+  "enabled": false,
+  "started": "2026-12-28T17:40:17.406361+00:00",
+  "trials": [
+    {
+      "choice": "legacy",
+      "negative": false,
+      "trial": 1,
+      "started": "2026-12-28T17:40:17.486578+00:00",
+      "before_submit": "LEASE_LIMIT_REACHED",
+      "submitter_active": 1,
+      "peer_active": 0,
+      "roles": {
+        "submitter": "0e233fcdeb00bbaadd8f5c5c",
+        "sibling": "0e233fcdeb00bbaadd8f5c5c",
+        "peer": "24ea6b9f650ef1dbcff43de0"
+      },
+      "registered_agents": [
+        "46f945ad89142376528730dd",
+        "0c299e2159cc0be269cf637c"
+      ],
+      "task_aliases": [
+        "0df9ccaf8858a125de3d0327",
+        "37ead38d3c52ab8364d8288f",
+        "9210bf87762a260fd0af21ad"
+      ],
+      "node_aliases": [
+        "6760d3cdec100cbe9dded7a8",
+        "47a64e1c4b5064b23c67a335",
+        "48b42ff19fc9ce033770bb3e"
+      ],
+      "initial": {
+        "job": "8b2d8811527d057aac97bc51",
+        "node": "6760d3cdec100cbe9dded7a8",
+        "task": "0df9ccaf8858a125de3d0327",
+        "agent": "46f945ad89142376528730dd",
+        "submission": "a9681d180adc86ba47a58e0d",
+        "digest": "13cde6d48029b3c13b2da3b9",
+        "request": "0a627b35d9d32c98187b6f25",
+        "member": "0e233fcdeb00bbaadd8f5c5c",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "replay": {
+        "job": "8b2d8811527d057aac97bc51",
+        "node": "6760d3cdec100cbe9dded7a8",
+        "task": "0df9ccaf8858a125de3d0327",
+        "agent": "46f945ad89142376528730dd",
+        "submission": "a9681d180adc86ba47a58e0d",
+        "digest": "13cde6d48029b3c13b2da3b9",
+        "request": "0a627b35d9d32c98187b6f25",
+        "member": "0e233fcdeb00bbaadd8f5c5c",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "private_read_denied": {
+        "sibling": -32003,
+        "peer": -32003
+      },
+      "before": {
+        "quota_occupied": true,
+        "can_release_after_submit": false,
+        "verification_locked": true,
+        "verifier_accepted": true,
+        "quota_released_early": false,
+        "pending": true,
+        "active_leases": 1,
+        "solving_count": 0,
+        "verifying_count": 1,
+        "remaining_leases": 0,
+        "binding": {
+          "job": "8b2d8811527d057aac97bc51",
+          "node": "6760d3cdec100cbe9dded7a8",
+          "task": "0df9ccaf8858a125de3d0327",
+          "agent": "46f945ad89142376528730dd",
+          "submission": "a9681d180adc86ba47a58e0d",
+          "digest": "13cde6d48029b3c13b2da3b9",
+          "request": "0a627b35d9d32c98187b6f25",
+          "member": "0e233fcdeb00bbaadd8f5c5c",
+          "operation": "submit_proof",
+          "version": 1,
+          "epoch": 1
+        },
+        "node": "VERIFYING",
+        "epoch": 1,
+        "api_status": "VERIFYING",
+        "api_epoch": null
+      },
+      "pre_release": "INSTANCE_BUSY",
+      "peer": "status=VERIFYING",
+      "forced_takeover": "status=VERIFYING",
+      "other_granted": false,
+      "terminal": "VERIFIED",
+      "settled": {
+        "job": "8b2d8811527d057aac97bc51",
+        "node": "6760d3cdec100cbe9dded7a8",
+        "task": "0df9ccaf8858a125de3d0327",
+        "agent": "46f945ad89142376528730dd",
+        "submission": "a9681d180adc86ba47a58e0d",
+        "digest": "13cde6d48029b3c13b2da3b9",
+        "request": "0a627b35d9d32c98187b6f25",
+        "member": "0e233fcdeb00bbaadd8f5c5c",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "job_status": "DONE",
+      "terminal_occupied": false,
+      "terminal_locked": false,
+      "job_rows": 1,
+      "original_author_credit": 1,
+      "post_settlement_grant": true,
+      "third_eligible_after_release": true,
+      "ended": "2026-12-28T17:40:34.104630+00:00"
+    },
+    {
+      "choice": "disabled",
+      "negative": true,
+      "trial": 2,
+      "started": "2026-12-28T17:40:34.104675+00:00",
+      "before_submit": "LEASE_LIMIT_REACHED",
+      "submitter_active": 1,
+      "peer_active": 0,
+      "roles": {
+        "submitter": "0e233fcdeb00bbaadd8f5c5c",
+        "sibling": "0e233fcdeb00bbaadd8f5c5c",
+        "peer": "24ea6b9f650ef1dbcff43de0"
+      },
+      "registered_agents": [
+        "46f945ad89142376528730dd",
+        "0c299e2159cc0be269cf637c"
+      ],
+      "task_aliases": [
+        "d956fcd4a664700db4668e2e",
+        "695fb53915c54887ae9b5174",
+        "05c4146236eb7702675e08ff"
+      ],
+      "node_aliases": [
+        "3f4f724566a8240c291ac6a1",
+        "4e8eacb51115e0f49d75dfe9",
+        "b4b5110cd388fec518a245a1"
+      ],
+      "initial": {
+        "job": "67faa4dba202890ea1d44e68",
+        "node": "3f4f724566a8240c291ac6a1",
+        "task": "d956fcd4a664700db4668e2e",
+        "agent": "46f945ad89142376528730dd",
+        "submission": "6c998ecbdea5eb345f6e4803",
+        "digest": "fb6d1e990e769b6966fd11ec",
+        "request": "7384f9e45ddd70d8a4c83dab",
+        "member": "0e233fcdeb00bbaadd8f5c5c",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "replay": {
+        "job": "67faa4dba202890ea1d44e68",
+        "node": "3f4f724566a8240c291ac6a1",
+        "task": "d956fcd4a664700db4668e2e",
+        "agent": "46f945ad89142376528730dd",
+        "submission": "6c998ecbdea5eb345f6e4803",
+        "digest": "fb6d1e990e769b6966fd11ec",
+        "request": "7384f9e45ddd70d8a4c83dab",
+        "member": "0e233fcdeb00bbaadd8f5c5c",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "private_read_denied": {
+        "sibling": -32003,
+        "peer": -32003
+      },
+      "before": {
+        "quota_occupied": true,
+        "can_release_after_submit": false,
+        "verification_locked": true,
+        "verifier_accepted": true,
+        "quota_released_early": false,
+        "pending": true,
+        "active_leases": 1,
+        "solving_count": 0,
+        "verifying_count": 1,
+        "remaining_leases": 0,
+        "binding": {
+          "job": "67faa4dba202890ea1d44e68",
+          "node": "3f4f724566a8240c291ac6a1",
+          "task": "d956fcd4a664700db4668e2e",
+          "agent": "46f945ad89142376528730dd",
+          "submission": "6c998ecbdea5eb345f6e4803",
+          "digest": "fb6d1e990e769b6966fd11ec",
+          "request": "7384f9e45ddd70d8a4c83dab",
+          "member": "0e233fcdeb00bbaadd8f5c5c",
+          "operation": "submit_proof",
+          "version": 1,
+          "epoch": 1
+        },
+        "node": "VERIFYING",
+        "epoch": 1,
+        "api_status": "VERIFYING",
+        "api_epoch": null
+      },
+      "pre_release": "INSTANCE_BUSY",
+      "disabled_refusal": true,
+      "peer": "status=VERIFYING",
+      "forced_takeover": "status=VERIFYING",
+      "other_granted": false,
+      "terminal": "OPEN",
+      "settled": {
+        "job": "67faa4dba202890ea1d44e68",
+        "node": "3f4f724566a8240c291ac6a1",
+        "task": "d956fcd4a664700db4668e2e",
+        "agent": "46f945ad89142376528730dd",
+        "submission": "6c998ecbdea5eb345f6e4803",
+        "digest": "fb6d1e990e769b6966fd11ec",
+        "request": "7384f9e45ddd70d8a4c83dab",
+        "member": "0e233fcdeb00bbaadd8f5c5c",
+        "operation": "submit_proof",
+        "version": 1,
+        "epoch": 1
+      },
+      "job_status": "DONE",
+      "terminal_occupied": false,
+      "terminal_locked": false,
+      "job_rows": 1,
+      "class": "PROOF_REJECTED",
+      "post_settlement_grant": true,
+      "third_eligible_after_release": true,
+      "ended": "2026-12-28T17:40:51.146891+00:00"
+    }
+  ],
+  "self_review": {
+    "actor": "planner",
+    "same_identity": true,
+    "review_statuses": [
+      503,
+      200
+    ],
+    "proposal": "APPROVED",
+    "root": "DECOMPOSED",
+    "children": 2
+  },
+  "ended": "2026-12-28T17:40:56.145862+00:00",
+  "lean": [
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "leaf"
+    },
+    {
+      "stage": "leaf",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "rejection"
+    },
+    {
+      "stage": "rejection",
+      "outcome": "failed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    },
+    {
+      "stage": "accepted",
+      "kind": "glue"
+    },
+    {
+      "stage": "glue",
+      "outcome": "passed"
+    }
+  ]
+}

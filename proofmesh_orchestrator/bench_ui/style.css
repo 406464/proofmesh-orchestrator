@@ -104,5 +104,16 @@ dialog p{margin:8px 0}
 summary{font-size:14px;cursor:pointer}
 summary .badge{margin:0 10px}
 details p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:11px;font-size:13px}
+.actions{flex-wrap:wrap}
+.proposal{margin-top:16px;padding:16px 20px}
+.proposal p{margin-top:7px}
+#review-info{color:#34655a}
+.decisions{margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--gray);font-size:13px}
+.decisions button{padding:7px 12px}
+.decisions button.current{background:#e1f2eb;color:#10523e;border-color:#75ac9c}
+.decisions .primary{color:#fff}
+.map.only-root{display:flex;min-height:75px;align-items:center;justify-content:center}
+.only-root svg,.only-root #map-pair span{display:none}
+.map.only-root #map-pair{min-width:48%}
 @media(max-width:850px){.intro{grid-template-columns:1fr;gap:20px;padding-top:22px}.board{grid-template-columns:1fr}.env{gap:10px 16px}.map button{justify-content:center}.map i{margin-left:5px}.user label,.lab,.sep{display:none}.bar{min-height:56px}.brand{font-size:17px;gap:5px}.user{gap:5px;font-size:12px}.user input{max-width:85px}.graph{padding:14px}.map button{padding:10px 5px;gap:6px;font-size:13px}.map span{font-size:10px}.detail{padding:17px}.row{padding:13px 18px}.row small{display:none}.actions{margin-top:16px}#lease{font-size:12px}pre{font-size:13px}.intro{padding-bottom:17px}}
 @media(max-width:430px){.map span{display:none}.env button{margin-left:0}.user input{width:75px}.heading small{font-size:11px}button{padding:10px 12px}.link{margin:0}.end .muted{min-width:100%}}

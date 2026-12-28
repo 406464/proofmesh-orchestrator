@@ -1,0 +1,188 @@
+/* @author 署名：406464 — 大肥鱼 @ DeepSeek Harness */
+:root {
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  color: #183931;
+  background: #f4f7f5;
+  --green: #106b52;
+  --muted: #566f67;
+  --line: #dae5de;
+  --soft: #e5f4ec;
+  --red: #983e2a;
+  --warm: #fff2d9;
+  --gold: #835213;
+  --mono: "Cascadia Code", Consolas, monospace;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, h3, pre, p, ol, dl, dd { margin: 0 }
+body { line-height: 1.55 }
+h1 { font-size: clamp(26px, 3vw, 32px); line-height: 1.25; letter-spacing: -.5px }
+h2 { font-size: 17px; line-height: 1.5 }
+h3 { font-size: 14px }
+code, pre { font-family: var(--mono); white-space: pre-wrap; overflow-wrap: anywhere }
+pre { font-size: 15px; line-height: 1.6 }
+p { font-size: 14px; color: var(--muted); overflow-wrap: anywhere }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 600 14px/1.5 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  min-height: 40px;
+  padding: 8px 15px;
+  border-radius: 8px;
+  border: 1px solid #cbdad2;
+  background: white;
+  color: #285548;
+  cursor: pointer;
+}
+button:hover:enabled { background: #f1f8f5; border-color: #91afa2 }
+button:focus-visible { outline: 3px solid #419b83; outline-offset: 3px }
+button:disabled { cursor: default; opacity: .54 }
+button.primary { background: var(--green); color: white; border-color: var(--green) }
+button.primary:hover:enabled { background: #08553f; border-color: #08553f }
+button.danger { color: var(--red); border-color: #e4c5b9 }
+button.danger:hover:enabled { background: #fff0ea; border-color: #cc9784 }
+button.link { min-height: 30px; border: 0; color: var(--green); background: none; padding: 4px; font-size: 13px }
+.shell { width: min(1040px, 92%); margin: auto }
+.bar, .heading, .row, .next, footer, .brand, .account, .task, .actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand, .account, .task, .actions { justify-content: flex-start; gap: 10px }
+header { background: white; border-bottom: 1px solid var(--line) }
+.bar { min-height: 64px }
+.brand { font-size: 20px; font-weight: 700; letter-spacing: -.7px }
+.brand span { font-size: 16px; font-weight: 500; color: var(--muted); letter-spacing: -.3px; border-left: 1px solid var(--line); padding-left: 12px }
+.account, .task, footer { color: var(--muted); font-size: 13px }
+.account strong { padding: 6px 11px; border-radius: 8px; color: var(--green); background: var(--soft) }
+#connection::before { content: ""; display: inline-block; width: 7px; height: 7px; background: #859b94; border-radius: 50%; margin-right: 6px }
+#connection.online::before { background: #238766 }
+.heading { padding: 26px 0 14px }
+.heading > div { min-width: 0 }
+.task { gap: 7px; margin-top: 4px; flex-wrap: wrap }
+#task-id { color: #32564c; user-select: all; max-width: 100%; unicode-bidi: isolate }
+#refresh { flex: none }
+#feedback, #error { padding: 10px 14px; margin-bottom: 12px; border-radius: 9px; background: var(--soft); color: var(--green) }
+#feedback:empty { display: none }
+#error { background: #ffede7; color: var(--red) }
+#steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) auto;
+  list-style: none;
+  padding: 0 0 16px;
+  counter-reset: stage;
+}
+#steps li {
+  counter-increment: stage;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#steps li::before {
+  content: counter(stage);
+  display: grid;
+  place-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1px solid #ccdbd3;
+  border-radius: 50%;
+  font: 600 13px var(--mono);
+  background: white;
+}
+#steps li:not(:last-child)::after { content: ""; flex: 1; border-top: 1px solid #ceddd4; margin-right: 9px }
+#steps li.done::before { content: "✓"; background: #daeee2; border-color: #daeee2; color: var(--green) }
+#steps li[aria-current] { color: var(--green); font-weight: 650 }
+#steps li[aria-current]::before { background: var(--green); color: white; border-color: var(--green) }
+.next, article, dialog { border-radius: 14px; border: 1px solid var(--line); background: white; box-shadow: 0 2px 5px #102f2004; padding: 19px 22px }
+.next { margin-bottom: 14px; gap: 20px }
+.next h2 { margin-bottom: 4px }
+.actions { flex-wrap: wrap; gap: 8px }
+.actions:empty { display: none }
+#controls { flex: none; max-width: 52%; justify-content: flex-end }
+.root {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 21px 23px;
+  gap: 46px;
+  border-radius: 14px;
+  background: radial-gradient(#ffffff14 1px, transparent 1px) 0 0 / 15px 15px, #143f38;
+  color: white;
+}
+.root > *, .branches > * { min-width: 0 }
+.root pre, article pre { margin-top: 12px }
+.root pre { color: #e2f6ec }
+#root-job, .glue h3 { color: #c0e5d7 }
+#root-job:not(:empty) { margin-top: 8px; font-size: 13px }
+.glue { position: relative }
+.glue::before { content: ""; position: absolute; left: -23px; inset-block: 0; border-left: 1px solid #548175 }
+.glue h3 span { margin-left: 6px; font: 13px var(--mono) }
+.glue pre { color: #abebca }
+.branches { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; padding-top: 30px; position: relative }
+.branches::before, .branches::after { content: ""; position: absolute; border-color: #98b6a8; border-style: solid }
+.branches::before { top: 0; height: 14px; left: 50%; border-width: 0 0 0 1px }
+.branches::after { top: 14px; height: 15px; left: 24.5%; right: 24.5%; border-width: 1px 1px 0; border-radius: 7px 7px 0 0 }
+article h2 span { font: 14px var(--mono); color: var(--muted); margin-right: 5px }
+article pre { background: #f4f7f5; padding: 11px 14px; border-radius: 9px }
+dl { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 10px; margin-top: 15px }
+dt { font-size: 12px; color: var(--muted) }
+dd { font-size: 14px; margin-top: 3px; font-weight: 550; overflow-wrap: anywhere }
+.done, .pass { color: var(--green) }
+.badge { padding: 4px 9px; color: #4d625b; font-size: 12px; font-weight: 600; background: #edf2ef; border-radius: 6px }
+.badge.pass { color: var(--green); background: var(--soft) }
+.badge.wait { background: var(--warm) }
+.badge.fail { background: #ffede7 }
+.badge.wait, .wait { color: var(--gold) }
+.badge.fail, .fail { color: var(--red) }
+article .actions { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px }
+footer { line-height: 1.7; gap: 4px 12px; margin: 22px 0 34px; flex-wrap: wrap }
+dialog { width: min(450px, 92%); color: inherit; padding: 24px; border: 0; box-shadow: 0 8px 32px #102f3722 }
+dialog::backdrop { background: #102f2e80 }
+dialog p { margin: 10px 0 16px }
+dialog pre { font-size: 14px; background: #f4f7f5; padding: 14px; border-radius: 9px; max-height: 35vh; overflow: auto }
+dialog .actions { justify-content: flex-end; margin-top: 20px }
+@media (max-width: 760px) {
+  .next { flex-direction: column; align-items: stretch; gap: 12px }
+  #controls { justify-content: flex-start; max-width: none }
+  .root { gap: 24px }
+  .glue::before { left: -12px }
+  #steps li { flex-direction: column; font-size: 12px; gap: 4px }
+  #steps { grid-template-columns: repeat(5, 1fr) }
+  #steps li:not(:last-child)::after { display: none }
+  .branches { gap: 12px }
+  dl { grid-template-columns: 1fr }
+  dl div { display: flex; align-items: center; gap: 12px }
+  dd { margin: 0 }
+}
+@media (max-width: 620px) {
+  .bar { min-height: 56px }
+  .brand { gap: 6px; font-size: 17px }
+  .brand span, #connection { display: none }
+  .heading { padding: 20px 0 14px }
+  .task { gap: 4px }
+  #refresh { padding: 8px 12px }
+  .next, .root, article { padding: 16px }
+  .branches, .root { grid-template-columns: minmax(0,1fr) }
+  .root { gap: 14px }
+  .glue { border-top: 1px solid #548175; padding-top: 12px }
+  .glue::before, .branches::before, .branches::after { display: none }
+  .branches { padding-top: 12px }
+  .root pre, article pre { font-size: 14px; margin-top: 9px }
+  dl { grid-template-columns: 1fr 1.2fr 1fr; gap: 7px }
+  dl div { display: block }
+  dd { font-size: 13px; margin-top: 3px }
+  button { min-height: 44px }
+  .actions button { flex: 1 1 auto }
+  footer { margin-top: 16px; font-size: 12px }
+}
+@media (max-width: 365px) {
+  .heading { flex-wrap: wrap; gap: 6px }
+  #steps li { font-size: 11px }
+  .account strong { font-size: 12px; padding: 5px }
+  .actions button { padding-inline: 10px }
+}

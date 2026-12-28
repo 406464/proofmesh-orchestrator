@@ -1,0 +1,70 @@
+{
+  "version": "159.0.4402.78",
+  "mode": "rendered recorded state with synthetic API",
+  "verdict": [
+    {
+      "variant": "available",
+      "viewport": {
+        "width": 390,
+        "height": 852
+      },
+      "initialOverflow": false,
+      "overflow": false,
+      "writes": 1,
+      "confirmed": true,
+      "cancelled_without_write": true
+    },
+    {
+      "variant": "disabled",
+      "viewport": {
+        "width": 390,
+        "height": 852
+      },
+      "initialOverflow": false,
+      "writes": 0,
+      "button": false
+    },
+    {
+      "variant": "peer",
+      "viewport": {
+        "width": 390,
+        "height": 852
+      },
+      "initialOverflow": false,
+      "writes": 0,
+      "button": false
+    },
+    {
+      "variant": "available",
+      "viewport": {
+        "width": 1320,
+        "height": 900
+      },
+      "initialOverflow": false,
+      "overflow": false,
+      "writes": 1,
+      "confirmed": true,
+      "cancelled_without_write": true
+    },
+    {
+      "variant": "disabled",
+      "viewport": {
+        "width": 1320,
+        "height": 900
+      },
+      "initialOverflow": false,
+      "writes": 0,
+      "button": false
+    },
+    {
+      "variant": "peer",
+      "viewport": {
+        "width": 1320,
+        "height": 900
+      },
+      "initialOverflow": false,
+      "writes": 0,
+      "button": false
+    }
+  ]
+}

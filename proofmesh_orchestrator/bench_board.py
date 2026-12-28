@@ -27,7 +27,8 @@ DAG = LogicalDag("EdgeLab.Parity", (
     LogicalNode("odd", ODD),
     LogicalNode("pair", f"{EVEN} ∧ {ODD}", ("even", "odd"), is_root=True),
 ), ("Init",))
-PLAN = compile_dag(DAG)
+PLAN = compile_dag(DAG, root_bindings={"even": "EdgeLab.even", "odd": "EdgeLab.odd"})
+REVIEWERS = ("Bob", "Cara")
 NODES = {n.node_id: n for n in DAG.nodes}
 TITLES = {"even": "偶数余数", "odd": "奇数余数", "pair": "合并两条结论"}
 BAD = "by exact True.intro"
@@ -52,7 +53,18 @@ def statement(name):
 
 
 def proof(name):
-    return "And.intro EdgeLab.even EdgeLab.odd" if name == "pair" else "by decide"
+    if name != PLAN.root_logical_id:
+        return "by decide"
+    root = PLAN.replan_steps[0]
+    if PLAN.requires_manual_merge or root.target_logical_id != name or not root.glue_proof.strip():
+        raise Problem(422, "当前根题需要另行提供合并证明")
+    return "by " + root.glue_proof.replace("\n", "\n  ")
+
+
+def split_template():
+    """Server-owned, fixed choices. Never accept free-form code from the browser."""
+    return dict(children=list(NODES["pair"].deps), method="and_intro",
+                plan_sha256=digest(compact([statement(n) for n in NODES] + [proof("pair")])))
 
 
 def source(name, body):
@@ -77,7 +89,7 @@ def spec(name):
     return dict(imports=["Init"], allowed_imports=["Init"], frozen_statement=statement(name))
 
 
-def project_plan():
+def project_plan(*, root_only=False):
     """Export data for a planner. Nothing here sends mutations to a Host."""
     project = dict(project_id=PROJECT, title=TITLE, members=["Ada"], visibility="private")
     steps = [
@@ -87,13 +99,17 @@ def project_plan():
     ]
     # The combined target needs the proof-dependency assembly path on a real
     # Host. Never send it as an independent leaf with unbound references.
+    if root_only:
+        return dict(project=project, host_v4_preview=steps,
+                    root_goal=spec("pair"), automatic_import=False,
+                    next="需先在独立项目中审核拆题方案，不向正式 Host 自动建题")
     for name in ("even", "odd"):
         work = dict(work_id=name, bench_id=BENCH, manifest_version=VERSION,
                     kind="theorem_node", title=TITLES[name], spec=spec(name))
         steps.append(dict(method="POST", path=BASE + "/work", body=work))
     return dict(project=project, host_v4_preview=steps,
                 graph=dict(module=PLAN.module_name, root=PLAN.root_logical_id,
-                           edges=PLAN.logical_edge_count,
+                           edges=PLAN.logical_edge_count, root_glue=PLAN.replan_steps[0].glue_proof,
                            dependencies={n: list(node.deps) for n, node in NODES.items()}),
                 edge_example=edge_payload())
 
@@ -115,6 +131,11 @@ class Board:
             db.executescript("""
             CREATE TABLE IF NOT EXISTS rounds (
                 id INTEGER PRIMARY KEY, started INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS split_reviews (
+                round_id INTEGER PRIMARY KEY REFERENCES rounds(id),
+                owner TEXT NOT NULL, phase TEXT NOT NULL CHECK(phase IN ('new','pending','approved','returned')),
+                revision INTEGER NOT NULL DEFAULT 0, proposer TEXT, reviewer TEXT, plan_sha256 TEXT
             );
             CREATE TABLE IF NOT EXISTS work (
                 id TEXT PRIMARY KEY, round_id INTEGER NOT NULL REFERENCES rounds(id),
@@ -148,51 +169,106 @@ class Board:
     def current(db):
         return db.execute("SELECT max(id) FROM rounds").fetchone()[0]
 
-    def seed(self, db):
+    def seed(self, db, root_owner=None):
         rid = db.execute("INSERT INTO rounds(started) VALUES(?)", (int(self.clock()),)).lastrowid
+        if root_owner is not None:
+            db.execute("INSERT INTO split_reviews(round_id,owner,phase) VALUES(?,?,'new')", (rid, root_owner))
+        names = NODES if root_owner is None else ("pair",)
         db.executemany("INSERT INTO work(id,round_id,node) VALUES(?,?,?)",
-                       [(f"r{rid}-{name}", rid, name) for name in NODES])
+                       [(f"r{rid}-{name}", rid, name) for name in names])
         return rid
 
-    def new_round(self, previous):
+    @staticmethod
+    def split(db, rid):
+        row = db.execute("SELECT * FROM split_reviews WHERE round_id=?", (rid,)).fetchone()
+        if row is None:
+            return None
+        return dict(**dict(row), reviewers=list(REVIEWERS), template=split_template())
+
+    def review(self, member, data):
+        """Local role rehearsal only. An approved revision materializes both leaves atomically."""
+        with self.db(True) as db:
+            rid = self.current(db)
+            entry = self.split(db, rid)
+            if not entry or data.get("round") != rid or data.get("revision") != entry["revision"]:
+                raise Problem(409, "轮次或方案版本已变化，请刷新")
+            action = data.get("action")
+            if action not in ("propose", "approve", "return") or data != dict(
+                round=rid, revision=entry["revision"], action=action, template=entry["template"]
+            ):
+                raise Problem(422, "当前仅允许预设的两叶合取拆题方案")
+            digest_now = entry["template"]["plan_sha256"]
+            if action == "propose":
+                if entry["phase"] not in ("new", "returned"):
+                    raise Problem(409, "当前不可重复提案")
+                db.execute("""UPDATE split_reviews SET proposer=?, reviewer=NULL, phase='pending',
+                              revision=revision+1, plan_sha256=? WHERE round_id=?""", (member,digest_now,rid))
+            else:
+                if entry["phase"] != "pending" or entry["plan_sha256"] != digest_now:
+                    raise Problem(409, "当前没有相符的待审方案")
+                if member not in REVIEWERS or member.casefold() == entry["proposer"].casefold():
+                    raise Problem(403, "请由提案人以外的演示审核员处理")
+                phase = "approved" if action == "approve" else "returned"
+                db.execute("UPDATE split_reviews SET reviewer=?, phase=?, revision=revision+1 WHERE round_id=?",
+                           (member,phase,rid))
+                if phase == "approved":
+                    db.executemany("INSERT INTO work(id,round_id,node) VALUES(?,?,?)",
+                                   [(f"r{rid}-{n}",rid,n) for n in entry["template"]["children"]])
+            return self.split(db, rid)
+
+    def new_round(self, previous, *, root_owner=None):
         with self.db(True) as db:
             if previous != self.current(db):
                 raise Problem(409, "轮次已变化，请刷新")
             if db.execute("SELECT 1 FROM work WHERE round_id=? AND expires>?", (previous, self.clock())).fetchone():
                 raise Problem(409, "请先交付或释放本轮在途任务")
-            return {"round": self.seed(db)}
+            return {"round": self.seed(db, root_owner)}
 
     def work(self, db, wid):
         row = db.execute("SELECT * FROM work WHERE id=?", (wid,)).fetchone()
         if not row or row["round_id"] != self.current(db):
             raise Problem(404, "本轮无此任务")
         n = row["node"]
-        pending = {r[0] for r in db.execute("SELECT node FROM work WHERE round_id=? AND passed IS NULL",
-                                           (row["round_id"],))}
+        complete = {r[0] for r in db.execute("SELECT node FROM work WHERE round_id=? AND passed IS NOT NULL",
+                                             (row["round_id"],))}
+        pending = set(NODES[n].deps) - complete
+        split = self.split(db, row["round_id"])
+        waiting = split is not None and split["phase"] != "approved"
         leased = (row["expires"] or 0) > self.clock()
-        status = ("passed" if row["passed"] else "blocked" if pending.intersection(NODES[n].deps)
+        status = ("passed" if row["passed"] else "blocked" if waiting or pending
                   else "claimed" if leased else "open")
         return dict(project_id=PROJECT, work_id=wid, node=n, title=TITLES[n], work_version=1,
                     lease_epoch=row["epoch"], holder_id=row["holder"] if leased else None,
                     expires_at=row["expires"] if leased else None, bench_id=BENCH, manifest_version=VERSION,
                     kind="theorem_node", spec=spec(n), deps=list(NODES[n].deps), status=status,
                     delivery_id=row["passed"], verification_status="unverified",
-                    positive=proof(n), negative=BAD, source=source(n, proof(n)))
+                    positive="" if waiting else proof(n), negative="" if waiting else BAD,
+                    source=statement(n) if waiting else source(n, proof(n)))
 
     def state(self):
         with self.db() as db:
             rid = self.current(db)
-            items = [self.work(db, f"r{rid}-{n}") for n in NODES]
+            split = self.split(db, rid)
+            names = ("pair",) if split and split["phase"] != "approved" else NODES
+            items = [self.work(db, f"r{rid}-{n}") for n in names]
             trials = [json.loads(row[0]) for row in db.execute(
                 "SELECT receipt FROM trials ORDER BY seq DESC LIMIT 50")]
         return dict(project_id=PROJECT, title=TITLE, bench_id=BENCH, manifest_version=VERSION,
-                    round=rid, items=items, trials=trials, server_time=int(self.clock()))
+                    round=rid, items=items, split=split, trials=trials, server_time=int(self.clock()))
 
     def claim(self, wid, member, data):
         with self.db(True) as db:
             work = self.work(db, wid)
             if work["status"] != "open" or data != {"work_version": 1, "expected_epoch": work["lease_epoch"]}:
                 raise Problem(409, "任务尚未解锁、已被领取或版本已变化")
+            if work["node"] != "pair" and self.split(db, self.current(db)):
+                other = db.execute("""SELECT w.holder,w.expires,t.member FROM work w LEFT JOIN trials t
+                       ON t.delivery=w.passed WHERE w.round_id=? AND w.node NOT IN (?, 'pair')""",
+                       (self.current(db), work["node"])).fetchone()
+                if other:
+                    owner = other["member"] or (other["holder"] if (other["expires"] or 0) > self.clock() else None)
+                    if owner and owner.casefold() == member.casefold():
+                        raise Problem(409, "协作轮的两道子题须由不同昵称领取")
             db.execute("UPDATE work SET holder=?, expires=?, epoch=epoch+1 WHERE id=?",
                        (member, int(self.clock()) + LEASE_SECONDS, wid))
             return self.work(db, wid)

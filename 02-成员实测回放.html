@@ -1,0 +1,320 @@
+<!doctype html>
+<!-- @author 署名：406464 — 大肥鱼 @ DeepSeek Harness -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f38">
+  <meta name="referrer" content="no-referrer">
+  <title>成员协作实测回放 · ProofMesh Edge Lab</title>
+  <style>
+/* @author 署名：406464 — 大肥鱼 @ DeepSeek Harness */
+:root {
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  color: #183931;
+  background: #f4f7f5;
+  --green: #106b52;
+  --muted: #566f67;
+  --line: #dae5de;
+  --soft: #e5f4ec;
+  --red: #983e2a;
+  --warm: #fff2d9;
+  --gold: #835213;
+  --mono: "Cascadia Code", Consolas, monospace;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, h3, pre, p, ol, dl, dd { margin: 0 }
+body { line-height: 1.55 }
+h1 { font-size: clamp(26px, 3vw, 32px); line-height: 1.25; letter-spacing: -.5px }
+h2 { font-size: 17px; line-height: 1.5 }
+h3 { font-size: 14px }
+code, pre { font-family: var(--mono); white-space: pre-wrap; overflow-wrap: anywhere }
+pre { font-size: 15px; line-height: 1.6 }
+p { font-size: 14px; color: var(--muted); overflow-wrap: anywhere }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 600 14px/1.5 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  min-height: 40px;
+  padding: 8px 15px;
+  border-radius: 8px;
+  border: 1px solid #cbdad2;
+  background: white;
+  color: #285548;
+  cursor: pointer;
+}
+button:hover:enabled { background: #f1f8f5; border-color: #91afa2 }
+button:focus-visible { outline: 3px solid #419b83; outline-offset: 3px }
+button:disabled { cursor: default; opacity: .54 }
+button.primary { background: var(--green); color: white; border-color: var(--green) }
+button.primary:hover:enabled { background: #08553f; border-color: #08553f }
+button.danger { color: var(--red); border-color: #e4c5b9 }
+button.danger:hover:enabled { background: #fff0ea; border-color: #cc9784 }
+button.link { min-height: 30px; border: 0; color: var(--green); background: none; padding: 4px; font-size: 13px }
+.shell { width: min(1040px, 92%); margin: auto }
+.bar, .heading, .row, .next, footer, .brand, .account, .task, .actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand, .account, .task, .actions { justify-content: flex-start; gap: 10px }
+header { background: white; border-bottom: 1px solid var(--line) }
+.bar { min-height: 64px }
+.brand { font-size: 20px; font-weight: 700; letter-spacing: -.7px }
+.brand span { font-size: 16px; font-weight: 500; color: var(--muted); letter-spacing: -.3px; border-left: 1px solid var(--line); padding-left: 12px }
+.account, .task, footer { color: var(--muted); font-size: 13px }
+.account strong { padding: 6px 11px; border-radius: 8px; color: var(--green); background: var(--soft) }
+#connection::before { content: ""; display: inline-block; width: 7px; height: 7px; background: #859b94; border-radius: 50%; margin-right: 6px }
+#connection.online::before { background: #238766 }
+.heading { padding: 26px 0 14px }
+.heading > div { min-width: 0 }
+.task { gap: 7px; margin-top: 4px; flex-wrap: wrap }
+#task-id { color: #32564c; user-select: all; max-width: 100%; unicode-bidi: isolate }
+#refresh { flex: none }
+#feedback, #error { padding: 10px 14px; margin-bottom: 12px; border-radius: 9px; background: var(--soft); color: var(--green) }
+#feedback:empty { display: none }
+#error { background: #ffede7; color: var(--red) }
+#steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) auto;
+  list-style: none;
+  padding: 0 0 16px;
+  counter-reset: stage;
+}
+#steps li {
+  counter-increment: stage;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#steps li::before {
+  content: counter(stage);
+  display: grid;
+  place-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1px solid #ccdbd3;
+  border-radius: 50%;
+  font: 600 13px var(--mono);
+  background: white;
+}
+#steps li:not(:last-child)::after { content: ""; flex: 1; border-top: 1px solid #ceddd4; margin-right: 9px }
+#steps li.done::before { content: "✓"; background: #daeee2; border-color: #daeee2; color: var(--green) }
+#steps li[aria-current] { color: var(--green); font-weight: 650 }
+#steps li[aria-current]::before { background: var(--green); color: white; border-color: var(--green) }
+.next, article, dialog { border-radius: 14px; border: 1px solid var(--line); background: white; box-shadow: 0 2px 5px #102f2004; padding: 19px 22px }
+.next { margin-bottom: 14px; gap: 20px }
+.next h2 { margin-bottom: 4px }
+.actions { flex-wrap: wrap; gap: 8px }
+.actions:empty { display: none }
+#controls { flex: none; max-width: 52%; justify-content: flex-end }
+.root {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 21px 23px;
+  gap: 46px;
+  border-radius: 14px;
+  background: radial-gradient(#ffffff14 1px, transparent 1px) 0 0 / 15px 15px, #143f38;
+  color: white;
+}
+.root > *, .branches > * { min-width: 0 }
+.root pre, article pre { margin-top: 12px }
+.root pre { color: #e2f6ec }
+#root-job, .glue h3 { color: #c0e5d7 }
+#root-job:not(:empty) { margin-top: 8px; font-size: 13px }
+.glue { position: relative }
+.glue::before { content: ""; position: absolute; left: -23px; inset-block: 0; border-left: 1px solid #548175 }
+.glue h3 span { margin-left: 6px; font: 13px var(--mono) }
+.glue pre { color: #abebca }
+.branches { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; padding-top: 30px; position: relative }
+.branches::before, .branches::after { content: ""; position: absolute; border-color: #98b6a8; border-style: solid }
+.branches::before { top: 0; height: 14px; left: 50%; border-width: 0 0 0 1px }
+.branches::after { top: 14px; height: 15px; left: 24.5%; right: 24.5%; border-width: 1px 1px 0; border-radius: 7px 7px 0 0 }
+article h2 span { font: 14px var(--mono); color: var(--muted); margin-right: 5px }
+article pre { background: #f4f7f5; padding: 11px 14px; border-radius: 9px }
+dl { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 10px; margin-top: 15px }
+dt { font-size: 12px; color: var(--muted) }
+dd { font-size: 14px; margin-top: 3px; font-weight: 550; overflow-wrap: anywhere }
+.done, .pass { color: var(--green) }
+.badge { padding: 4px 9px; color: #4d625b; font-size: 12px; font-weight: 600; background: #edf2ef; border-radius: 6px }
+.badge.pass { color: var(--green); background: var(--soft) }
+.badge.wait { background: var(--warm) }
+.badge.fail { background: #ffede7 }
+.badge.wait, .wait { color: var(--gold) }
+.badge.fail, .fail { color: var(--red) }
+article .actions { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px }
+footer { line-height: 1.7; gap: 4px 12px; margin: 22px 0 34px; flex-wrap: wrap }
+dialog { width: min(450px, 92%); color: inherit; padding: 24px; border: 0; box-shadow: 0 8px 32px #102f3722 }
+dialog::backdrop { background: #102f2e80 }
+dialog p { margin: 10px 0 16px }
+dialog pre { font-size: 14px; background: #f4f7f5; padding: 14px; border-radius: 9px; max-height: 35vh; overflow: auto }
+dialog .actions { justify-content: flex-end; margin-top: 20px }
+@media (max-width: 760px) {
+  .next { flex-direction: column; align-items: stretch; gap: 12px }
+  #controls { justify-content: flex-start; max-width: none }
+  .root { gap: 24px }
+  .glue::before { left: -12px }
+  #steps li { flex-direction: column; font-size: 12px; gap: 4px }
+  #steps { grid-template-columns: repeat(5, 1fr) }
+  #steps li:not(:last-child)::after { display: none }
+  .branches { gap: 12px }
+  dl { grid-template-columns: 1fr }
+  dl div { display: flex; align-items: center; gap: 12px }
+  dd { margin: 0 }
+}
+@media (max-width: 620px) {
+  .bar { min-height: 56px }
+  .brand { gap: 6px; font-size: 17px }
+  .brand span, #connection { display: none }
+  .heading { padding: 20px 0 14px }
+  .task { gap: 4px }
+  #refresh { padding: 8px 12px }
+  .next, .root, article { padding: 16px }
+  .branches, .root { grid-template-columns: minmax(0,1fr) }
+  .root { gap: 14px }
+  .glue { border-top: 1px solid #548175; padding-top: 12px }
+  .glue::before, .branches::before, .branches::after { display: none }
+  .branches { padding-top: 12px }
+  .root pre, article pre { font-size: 14px; margin-top: 9px }
+  dl { grid-template-columns: 1fr 1.2fr 1fr; gap: 7px }
+  dl div { display: block }
+  dd { font-size: 13px; margin-top: 3px }
+  button { min-height: 44px }
+  .actions button { flex: 1 1 auto }
+  footer { margin-top: 16px; font-size: 12px }
+}
+@media (max-width: 365px) {
+  .heading { flex-wrap: wrap; gap: 6px }
+  #steps li { font-size: 11px }
+  .account strong { font-size: 12px; padding: 5px }
+  .actions button { padding-inline: 10px }
+}
+
+#notice {max-width:700px}
+#proof-note {padding:14px 18px;background:#fff9ec;border-radius:12px;border:1px solid #ebdec0;margin-top:18px}
+#proof-note p {color:#69532a;margin-top:4px}
+#controls {min-width:162px} #controls button {padding:8px 13px}
+#feedback {display:none}
+@media(max-width:660px){#controls{min-width:0;justify-content:space-between}#controls button{flex:1}.next{gap:14px}}
+</style>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+</head>
+<body>
+<header>
+  <div class="bar shell">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true">
+        <path d="M5 9 16 3l11 6v13l-11 7-11-7ZM5 9l11 7 11-7M16 16v13M5 22l11-6" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+        <circle cx="16" cy="16" r="3" fill="currentColor"/>
+      </svg>
+      ProofMesh <span>Edge Lab</span>
+    </div>
+    <div class="account"><span id="connection">离线回放</span><strong id="actor">正在核对身份</strong></div>
+  </div>
+</header>
+<main class="shell">
+  <div class="heading">
+    <div>
+      <h1>一根两叶，双人协作</h1>
+      <div class="task">Host 4.3.1 · PostgreSQL 16.16 · Lean 4.36.0</div>
+    </div>
+    <button id="restart" type="button">回到第一步</button>
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <p id="feedback" role="status" aria-live="polite"></p>
+  <noscript><p>请启用 JavaScript 查看离线回放。</p></noscript>
+  <div id="board" hidden>
+    <ol id="steps" aria-label="协作进度">
+      <li>创建根题</li><li>提交方案</li><li>人工审核</li><li>分领子题</li><li>根题预检</li>
+    </ol>
+    <section class="next" aria-label="实测步骤">
+      <div>
+        <h2 id="phase"></h2>
+        <p id="notice"></p>
+      </div>
+      <div class="actions" id="controls"><button id="prev">上一步</button><button id="next" class="primary">下一步</button></div>
+    </section>
+    <section class="root" aria-labelledby="root-title">
+      <div class="root-info">
+        <div class="row"><h2 id="root-title">根题 · 合取结论</h2><span id="root-state" class="badge"></span></div>
+        <pre id="pair" dir="ltr"></pre>
+        <p id="root-job"></p>
+      </div>
+      <div class="glue">
+        <h3>合并证明 <span>Lean</span></h3>
+        <pre id="glue" dir="ltr"></pre>
+      </div>
+    </section>
+    <div class="branches" aria-label="拆题方案">
+      <article id="even" aria-labelledby="even-title">
+        <div class="row"><h2 id="even-title"><span>01</span> 偶数余数</h2><span class="badge"></span></div>
+        <pre dir="ltr"></pre>
+        <dl>
+          <div><dt>分工</dt><dd>A · 提案人</dd></div>
+          <div><dt>租约</dt><dd class="lease"></dd></div>
+          <div><dt>核验</dt><dd class="job"></dd></div>
+        </dl>
+        <div class="actions"></div>
+      </article>
+      <article id="odd" aria-labelledby="odd-title">
+        <div class="row"><h2 id="odd-title"><span>02</span> 奇数余数</h2><span class="badge"></span></div>
+        <pre dir="ltr"></pre>
+        <dl>
+          <div><dt>分工</dt><dd>B · 规划员</dd></div>
+          <div><dt>租约</dt><dd class="lease"></dd></div>
+          <div><dt>核验</dt><dd class="job"></dd></div>
+        </dl>
+        <div class="actions"></div>
+      </article>
+    </div>
+  </div>
+  <section id="proof-note"><h3>名额何时释放？</h3><p>另做两轮对照，成员名额均设为 1。核验期间，另一人无法抢题，提交人也无法领取另一道开放题。核验结束后才释放名额。这一项仍待 Host 支持。</p></section><footer>
+    <span>仅供隔离试验。未接入远程 Worker，不计入正式成绩。</span>
+    <span>本页取自隔离 Host 的浏览器实测，不联网、不发单。</span>
+  </footer>
+</main>
+<script>
+const steps=[{"stage":1,"heading":"仅创建根题","description":"规划员创建单根任务，两个余数命题还只是拆题方案。","role":"planner","step":"create","phase":"open","actions":[],"leaves":[["even","MISSING",null,"none"],["odd","MISSING",null,"none"]],"overflow":false},{"stage":2,"heading":"提交拆题方案","description":"提案人提交两道子题与编排器生成的合并证明。站内状态为待审。","role":"proposer","step":"propose","phase":"pending","actions":[],"leaves":[["even","MISSING",null,"none"],["odd","MISSING",null,"none"]],"overflow":false},{"stage":2,"heading":"第一次审批仍在核验","description":"Host 返回待核验。页面保留原方案，未提前生成子题。","role":"planner","step":"approve","phase":"pending","actions":["approve","reject"],"leaves":[["even","MISSING",null,"none"],["odd","MISSING",null,"none"]],"overflow":false},{"stage":3,"heading":"复核后批准","description":"规划员回读同一提案并再次确认。根题转为已拆分，两个子题同时开放。","role":"planner","step":"approve","phase":"approved","actions":["claim_odd"],"leaves":[["even","OPEN",null,"none"],["odd","OPEN",null,"none"]],"overflow":false},{"stage":3,"heading":"故意提交错误证明","description":"提案人领取第 1 代租约，提交 by exact True.intro。排队只表示已受理。","role":"proposer","step":"fail_even","phase":"approved","actions":["reconcile"],"leaves":[["even","LEASED",1,"pending"],["odd","OPEN",null,"none"]],"overflow":false},{"stage":3,"heading":"核验拒绝，根题继续等待","description":"固定样例由本机 Lean 检查。错误证明被拒，原租约仍保留。","role":"proposer","step":"reconcile","phase":"approved","actions":["release_even"],"leaves":[["even","LEASED",1,"rejected"],["odd","OPEN",null,"none"]],"overflow":false},{"stage":3,"heading":"释放后重新领取","description":"提案人主动释放后重新领取偶数题，租约由第 1 代变为第 2 代。","role":"proposer","step":"claim_even","phase":"approved","actions":["submit_even","fail_even"],"leaves":[["even","LEASED",2,"none"],["odd","OPEN",null,"none"]],"overflow":false},{"stage":3,"heading":"偶数题验证通过","description":"替换为 by decide 后通过。另一道题未完成，合并仍在等待。","role":"proposer","step":"reconcile","phase":"approved","actions":[],"leaves":[["even","VERIFIED",null,"passed"],["odd","OPEN",null,"none"]],"overflow":false},{"stage":4,"heading":"奇数题验证通过","description":"规划员领取奇数题并通过。两题均为 VERIFIED，还要等 Host 预检根证明。","role":"planner","step":"reconcile","phase":"approved","actions":[],"leaves":[["even","VERIFIED",null,"none"],["odd","VERIFIED",null,"passed"]],"overflow":false},{"stage":5,"heading":"根题预检通过","description":"Host 返回 PREFLIGHT_PASSED。预检通过不等于正式合入，本轮没有正式计分或远程 Worker 回执。","role":"planner","step":"refresh","phase":"preflight","actions":[],"leaves":[["even","VERIFIED",null,"none"],["odd","VERIFIED",null,"passed"]],"overflow":false}];
+
+const el=id=>document.getElementById(id);
+const status={MISSING:"尚未创建",OPEN:"开放",LEASED:"已领取",VERIFIED:"已核验"};
+const jobs={pending:"核验中",rejected:"已拒绝",passed:"已通过",none:"—"};
+let position=0;
+function render(i){
+ position=Math.max(0,Math.min(steps.length-1,i));
+ const s=steps[position];
+ el('actor').textContent=s.role==='planner'?'B · 规划员':'A · 提案人';
+ el('phase').textContent=(position+1)+' / '+steps.length+'　'+s.heading;
+ el('notice').textContent=s.description;
+ el('pair').textContent='(1000 : Nat) % 2 = 0 ∧ (1001 : Nat) % 2 = 1';
+ el('glue').textContent='by exact And.intro lab_even lab_odd';
+ el('root-state').textContent=s.stage<3?'开放':'已拆分';
+ el('root-job').textContent='回放中省略随机任务前缀';
+ [...el('steps').children].forEach((li,n)=>{li.classList.toggle('done',n<s.stage);if(n===s.stage)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current')});
+ for(const [key,st,epoch,job] of s.leaves){
+  const card=el(key);const badge=card.querySelector('.badge');
+  badge.textContent=status[st];badge.className='badge '+(st==='VERIFIED'?'pass':st==='LEASED'?'wait':'');
+  card.querySelector('pre').textContent=key==='even'?'(1000 : Nat) % 2 = 0':'(1001 : Nat) % 2 = 1';
+  card.querySelector('.lease').textContent=epoch?'第 '+epoch+' 代':'—';
+  card.querySelector('.job').textContent=st==='VERIFIED'?'已通过':jobs[job];
+  card.querySelector('.job').className='job '+(job==='rejected'?'fail':st==='VERIFIED'?'pass':'');
+ }
+ el('prev').disabled=!position;
+ el('next').textContent=position===steps.length-1?'再看一遍':'下一步';
+ el('board').hidden=false;
+}
+el('restart').onclick=()=>render(0);
+el('prev').onclick=()=>render(position-1);
+el('next').onclick=()=>render((position+1)%steps.length);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')render(position+1);if(e.key==='ArrowLeft')render(position-1)});
+render(0);
+</script>
+</body>
+</html>

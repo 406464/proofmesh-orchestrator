@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- @author 署名：406464 — 大肥鱼 @ DeepSeek Harness -->
+<html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProofMesh · 归还名额实测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#143e36;font:16px/1.7 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:900px;padding:30px 5%;margin:auto}header{border-bottom:1px solid #b9d3ce;font-size:14px;display:flex;justify-content:space-between;padding-bottom:14px}h1{font-size:clamp(24px,4vw,34px);margin:.8em 0 .3em}p{margin:.4em 0 1.2em;color:#536b66}details{background:#fff;border-radius:12px;margin:12px 0;padding:12px 20px;border:1px solid #dae5de}details[open]{border-left:5px solid #177859}summary{font-weight:650;cursor:pointer;line-height:2}strong{font:600 14px monospace;color:#15745c;margin-right:12px}a{color:#14624b}code{color:#885e0b;font-size:.95em;overflow-wrap:anywhere}aside{background:#123d35;color:white;padding:18px;border-radius:12px;line-height:1.9}footer{margin-top:24px;font-size:14px}small{color:#58756f}
+</style>
+<main>
+<header><b>ProofMesh　/　Edge Lab</b><span>隔离实测 · 2026.12.29</span></header>
+<h1>归还个人名额，留下原题验证锁</h1>
+<p>回看两个测试身份和提交方两个注册实例的六轮试验。展开任一步查看现象和依据。页面离线运行，不会提交任务。</p>
+<aside>主动归还 3 次，另领新题 3 次。三次都不能继续领第三题。<br>等待或关闭入口 3 次，结案前均未领到新题。<br>同伴直接认领 0 / 6，规划员强制接管 0 / 6。</aside>
+<details open><summary><strong>01</strong>提交前，名额上限为 1</summary><p>A 的第一个实例领取原题。第二个实例尝试领另一题，六轮均返回 <code>LEASE_LIMIT_REACHED</code>。同一成员共用上限。</p></details>
+<details><summary><strong>02</strong>正式受理，原题进入 VERIFYING</summary><p>仅 QUEUED 不足以证明已受理。实测作业与数据库中的请求、版本、代次和提交号一致。主动归还前，A 原实例另领均返回 <code>INSTANCE_BUSY</code>。</p></details>
+<details><summary><strong>03</strong>保留名额等待</summary><p>默认关闭入口时，一个正确证明完成核验，错误证明被拒后恢复 OPEN。另一次在入口已启用时选择等待。三轮都在结案后才能另领。</p><a href="docs/evidence/default.json">查看默认设置对照</a></details>
+<details><summary><strong>04</strong>主动归还，实例可继续工作</summary><p>三轮主动归还各有两次并发请求，返回一致。占用从 1 降到 0，可领从 0 增到 1，验证中仍是 1。另一个账号和兄弟实例都不能代还。A 原实例另领成功，第三题仍受限。</p><a href="docs/evidence/enabled.json">查看启用后四轮原始计数</a></details>
+<details><summary><strong>05</strong>结案不影响新题</summary><p>两轮正例各归原作者一次。第三轮错误证明被拒，原题开放，新题依旧由 A 持有，代次未变。</p></details>
+<details><summary><strong>06</strong>两叶通过，根题预检通过</summary><p>独立的研究台 HTTP 试验中，A 交错证、重领、提交正例并归还名额，B 继续等待。两叶均为 VERIFIED，根任务为 <code>PREFLIGHT_PASSED</code>。尚未正式合入。</p><a href="docs/evidence/member-http.json">查看实际交互</a></details>
+<footer><small>Host #1377 · b119a20d　/　PostgreSQL 16.16　/　Lean 4.36.0<br>本地固定题型，未接远程 Worker、生产流量和真实计分。</small></footer>
+</main></html>

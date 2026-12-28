@@ -1,0 +1,21 @@
+{
+  "version": "16.16",
+  "lock_timeout_ms": 250,
+  "manual_release_ms": 3000,
+  "table": {
+    "outcome": "completed",
+    "elapsed_ms": 3009,
+    "held_to_cutoff": true,
+    "wait_events": [
+      "relation"
+    ]
+  },
+  "index": {
+    "outcome": "completed",
+    "elapsed_ms": 3003,
+    "held_to_cutoff": true,
+    "wait_events": [
+      "virtualxid"
+    ]
+  }
+}

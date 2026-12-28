@@ -1,3 +1,4 @@
+# @author 署名：406464 — 大肥鱼 @ DeepSeek Harness
 """Command-line entrypoint (`pm-orch`) for ProofMesh-Orchestrator."""
 
 from __future__ import annotations
@@ -11,7 +12,7 @@ from typing import Sequence
 
 from .cascade import compute_cascade_impact, lower_chain_to_parallel_implications
 from .ceremony import CeremonySpec, build_ceremony_plan
-from .cutover import audit_shadow_window
+from .cutover import audit_shadow_window, check_d12_drain_ready
 from .graph import LogicalDag, LogicalNode, compile_dag
 
 
@@ -46,6 +47,31 @@ def _demo_high_fanin_dag(fanin: int) -> LogicalDag:
     return LogicalDag(module_name="BSD.DemoFanin", nodes=tuple(leaves) + (root,))
 
 
+def _read_evidence(path: Path | None):
+    if path is None:
+        return None
+
+    def unique(pairs):
+        obj = {}
+        for key, value in pairs:
+            if key in obj:
+                raise ValueError("duplicate evidence field")
+            obj[key] = value
+        return obj
+
+    try:
+        with path.open("rb") as stream:
+            raw = stream.read(1024 * 1024 + 1)
+        if len(raw) > 1024 * 1024 or b"\0" in raw:
+            raise ValueError("invalid evidence")
+        obj = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique)
+        if isinstance(obj, dict):
+            return obj
+    except (OSError, ValueError, RecursionError):
+        pass
+    raise ValueError("Expected one valid JSON evidence object (up to 1 MiB)")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     if hasattr(signal, "SIGPIPE"):
         signal.signal(signal.SIGPIPE, signal.SIG_DFL)
@@ -68,8 +94,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_shadow = sub.add_parser("audit-shadow", help="Audit pmev-shadow shadow.db over a 72h window")
     p_shadow.add_argument("--shadow-db", type=Path, required=True)
     p_shadow.add_argument("--window-hours", type=float, default=72.0)
-    p_shadow.add_argument("--min-compared", type=int, default=1000)
-    p_shadow.add_argument("--pending-notices", type=int, default=0)
+    p_shadow.add_argument("--min-compared", type=int, default=3000)
+    p_shadow.add_argument("--pending-notices", type=int, default=None)
+    p_shadow.add_argument("--evidence", type=Path, help="Independent Host counts and observation evidence JSON")
+
+    p_drain = sub.add_parser("check-drain", help="Check D12 drain evidence without changing routes")
+    p_drain.add_argument("--shadow-db", type=Path, required=True)
+    p_drain.add_argument("--stats", type=Path, required=True, help="Fresh outgoing metrics JSON")
 
     p_cer = sub.add_parser("plan-ceremony", help="Validate disjoint multi-party TrustRoot ceremony spec")
     p_cer.add_argument("--spec", type=Path, required=True)
@@ -95,7 +126,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         else:
             dag = _demo_high_fanin_dag(args.demo_fanin)
-        plan = compile_dag(dag)
+        plan = compile_dag(dag, root_bindings=raw.get("root_bindings") if args.input else None)
         text = json.dumps(plan.to_dict(), ensure_ascii=False, indent=2)
         if args.out:
             args.out.write_text(text + "\n", encoding="utf-8")
@@ -121,12 +152,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps(impact.to_dict(), ensure_ascii=False, indent=2))
         return 0
 
-    if args.cmd == "audit-shadow":
+    if args.cmd in ("audit-shadow", "check-drain"):
+        try:
+            evidence = _read_evidence(args.evidence if args.cmd == "audit-shadow" else args.stats)
+        except ValueError as error:
+            print(str(error), file=sys.stderr)
+            return 2
+        if args.cmd == "check-drain":
+            result = check_d12_drain_ready(evidence, shadow_db_path=args.shadow_db)
+            print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+            return 0 if result.ready_to_switch else 1
         report = audit_shadow_window(
             args.shadow_db,
             window_hours=args.window_hours,
             min_compared=args.min_compared,
             pending_quarantine_notices=args.pending_notices,
+            evidence=evidence,
         )
         print(json.dumps(report.to_dict(), ensure_ascii=False, indent=2))
         return 0 if report.gate_passed else 1

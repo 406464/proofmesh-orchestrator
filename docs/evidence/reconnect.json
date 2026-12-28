@@ -1,0 +1,72 @@
+{
+  "base": "b119a20ddcfab148993a9d7297d2f939de071ed0",
+  "started": "2026-12-28T17:41:06.357919+00:00",
+  "target": "upstream-1377",
+  "initial": {
+    "job": "a9e903ebcec08b11bdbb8c47",
+    "node": "d0f272f920f810ed4a85ffe3",
+    "task": "992e23fa7f52853d3d3f0d20",
+    "agent": "dbe7327667299cdd180983c5",
+    "submission": "4196a6b903af167bc374034b",
+    "digest": "b606c8eb122fadb16bf0c8f9",
+    "request": "39995f9722c0c38cf93181ae",
+    "member": "ad707fabf5a2677d5f01dbcd",
+    "operation": "submit_proof",
+    "version": 1,
+    "epoch": 1
+  },
+  "replay": {
+    "job": "a9e903ebcec08b11bdbb8c47",
+    "node": "d0f272f920f810ed4a85ffe3",
+    "task": "992e23fa7f52853d3d3f0d20",
+    "agent": "dbe7327667299cdd180983c5",
+    "submission": "4196a6b903af167bc374034b",
+    "digest": "b606c8eb122fadb16bf0c8f9",
+    "request": "39995f9722c0c38cf93181ae",
+    "member": "ad707fabf5a2677d5f01dbcd",
+    "operation": "submit_proof",
+    "version": 1,
+    "epoch": 1
+  },
+  "private_read_denied": {
+    "sibling": -32003,
+    "peer": -32003
+  },
+  "owner_lookup": {
+    "job": "a9e903ebcec08b11bdbb8c47",
+    "node": "d0f272f920f810ed4a85ffe3",
+    "task": "992e23fa7f52853d3d3f0d20",
+    "agent": "dbe7327667299cdd180983c5",
+    "submission": "4196a6b903af167bc374034b",
+    "digest": "b606c8eb122fadb16bf0c8f9",
+    "request": "39995f9722c0c38cf93181ae",
+    "member": "ad707fabf5a2677d5f01dbcd",
+    "operation": "submit_proof",
+    "version": 1,
+    "epoch": 1
+  },
+  "settled": {
+    "job": "a9e903ebcec08b11bdbb8c47",
+    "node": "d0f272f920f810ed4a85ffe3",
+    "task": "992e23fa7f52853d3d3f0d20",
+    "agent": "dbe7327667299cdd180983c5",
+    "submission": "4196a6b903af167bc374034b",
+    "digest": "b606c8eb122fadb16bf0c8f9",
+    "request": "39995f9722c0c38cf93181ae",
+    "member": "ad707fabf5a2677d5f01dbcd",
+    "operation": "submit_proof",
+    "version": 1,
+    "epoch": 1
+  },
+  "disconnect": {
+    "old_session_rejected": true,
+    "peer_read_rejected": true,
+    "new_session_read_rejected": true,
+    "owner_read_passed": true,
+    "control": "OPEN",
+    "original_before": "VERIFYING",
+    "original_after": "VERIFIED",
+    "job": "DONE"
+  },
+  "ended": "2026-12-28T17:41:24.001638+00:00"
+}

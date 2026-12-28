@@ -1,0 +1,104 @@
+{
+  "same_second_clean": {
+    "lab_pass": false,
+    "lab_compared": 3000,
+    "lab_pending": 0,
+    "pr26_complete": true,
+    "pr26_decisions": 3000
+  },
+  "all_timeouts": {
+    "lab_pass": false,
+    "lab_compared": 0,
+    "lab_pending": 0,
+    "pr26_complete": false,
+    "pr26_decisions": 0
+  },
+  "submission_disagreement": {
+    "lab_pass": false,
+    "lab_compared": 3000,
+    "lab_pending": 0,
+    "pr26_complete": false,
+    "pr26_decisions": 3000
+  },
+  "candidate_pending": {
+    "lab_pass": false,
+    "lab_compared": 3000,
+    "lab_pending": 1,
+    "pr26_complete": false,
+    "pr26_decisions": 3000
+  },
+  "drain": {
+    "missing_metrics_and_db": false,
+    "waiting_candidate": false
+  },
+  "local_board": {
+    "early": "blocked",
+    "local": [
+      true,
+      true,
+      true
+    ],
+    "members": [
+      "Ada",
+      "Bob",
+      "Cara"
+    ],
+    "formal": [
+      "unverified",
+      "unverified",
+      "unverified"
+    ]
+  },
+  "fanin_33": {
+    "bfs_missing": 0,
+    "children": 39,
+    "steps": 6,
+    "missing_at_creation": 0,
+    "first_missing": [],
+    "root_comment_only": false
+  },
+  "fanin_70": {
+    "bfs_missing": 0,
+    "children": 85,
+    "steps": 13,
+    "missing_at_creation": 0,
+    "first_missing": [],
+    "root_comment_only": false
+  },
+  "fanin_1024": {
+    "bfs_missing": 0,
+    "children": 1208,
+    "steps": 153,
+    "missing_at_creation": 0,
+    "first_missing": [],
+    "root_comment_only": false
+  },
+  "fanin_15523": {
+    "bfs_missing": 0,
+    "children": 18316,
+    "steps": 2292,
+    "missing_at_creation": 0,
+    "first_missing": [],
+    "root_comment_only": false
+  },
+  "chain378": {
+    "leaves": 379,
+    "depth": 3,
+    "bfs_missing": 0,
+    "children": 447,
+    "steps": 57,
+    "missing_at_creation": 0,
+    "first_missing": [],
+    "root_comment_only": false
+  },
+  "glue_generated": {
+    "exit": 0,
+    "body": "exact And.intro EdgeLab.even EdgeLab.odd",
+    "diagnostics": []
+  },
+  "glue_control": {
+    "exit": 0,
+    "body": "exact by exact And.intro EdgeLab.even EdgeLab.odd",
+    "diagnostics": []
+  }
+}

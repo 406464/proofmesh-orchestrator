@@ -1,0 +1,60 @@
+{
+  "host_commit": "3248b1c6743a72d8a8842f901f1f5460087227d4",
+  "mode": "Loopback fixed-fixture adapter only. Ephemeral isolated test credentials and signatures. No production receipts.",
+  "lean": "4.36.0",
+  "postgres": "16.16",
+  "runs": [
+    [
+      {
+        "stage": "glue",
+        "outcome": "passed"
+      },
+      {
+        "stage": "glue",
+        "outcome": "passed"
+      },
+      {
+        "stage": "rejection",
+        "outcome": "failed"
+      },
+      {
+        "stage": "leaf",
+        "outcome": "passed"
+      },
+      {
+        "stage": "leaf",
+        "outcome": "passed"
+      },
+      {
+        "stage": "merge",
+        "outcome": "passed"
+      }
+    ],
+    [
+      {
+        "stage": "glue",
+        "outcome": "passed"
+      },
+      {
+        "stage": "glue",
+        "outcome": "passed"
+      },
+      {
+        "stage": "rejection",
+        "outcome": "failed"
+      },
+      {
+        "stage": "leaf",
+        "outcome": "passed"
+      },
+      {
+        "stage": "leaf",
+        "outcome": "passed"
+      },
+      {
+        "stage": "merge",
+        "outcome": "passed"
+      }
+    ]
+  ]
+}

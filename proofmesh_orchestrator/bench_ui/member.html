@@ -1,0 +1,102 @@
+<!doctype html>
+<!-- @author 署名：406464 — 大肥鱼 @ DeepSeek Harness -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f38">
+  <meta name="referrer" content="no-referrer">
+  <title>成员协作 · ProofMesh Edge Lab</title>
+  <link rel="stylesheet" href="/member.css">
+  <script src="/member.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="bar shell">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true">
+        <path d="M5 9 16 3l11 6v13l-11 7-11-7ZM5 9l11 7 11-7M16 16v13M5 22l11-6" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+        <circle cx="16" cy="16" r="3" fill="currentColor"/>
+      </svg>
+      ProofMesh <span>Edge Lab</span>
+    </div>
+    <div class="account"><span id="connection">隔离 Host</span><strong id="actor">正在核对身份</strong></div>
+  </div>
+</header>
+<main class="shell">
+  <div class="heading">
+    <div>
+      <h1>成员协作</h1>
+      <div class="task">任务编号 <code id="task-id" dir="ltr">—</code>
+        <button id="copy" class="link" type="button" disabled>复制</button>
+      </div>
+    </div>
+    <button type="button" id="refresh" disabled>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 7"/></svg>
+      刷新状态
+    </button>
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <p id="feedback" role="status" aria-live="polite">正在读取任务…</p>
+  <noscript><p>请在启用 JavaScript 的浏览器中打开本机启动链接。</p></noscript>
+  <div id="board" hidden>
+    <ol id="steps" aria-label="协作进度">
+      <li>创建根题</li><li>提交方案</li><li>人工审核</li><li>分领子题</li><li>合并结论</li>
+    </ol>
+    <section class="next" aria-label="当前进展">
+      <div>
+        <h2 id="phase"></h2>
+        <p id="notice"></p>
+      </div>
+      <div class="actions" id="controls"></div>
+    </section>
+    <section class="root" aria-labelledby="root-title">
+      <div class="root-info">
+        <div class="row"><h2 id="root-title">根题 · 合取结论</h2><span id="root-state" class="badge"></span></div>
+        <pre id="pair" dir="ltr"></pre>
+        <p id="root-job"></p>
+      </div>
+      <div class="glue">
+        <h3>合并证明 <span>Lean</span></h3>
+        <pre id="glue" dir="ltr"></pre>
+      </div>
+    </section>
+    <div class="branches" aria-label="拆题方案">
+      <article id="even" aria-labelledby="even-title">
+        <div class="row"><h2 id="even-title"><span>01</span> 偶数余数</h2><span class="badge"></span></div>
+        <pre dir="ltr"></pre>
+        <dl>
+          <div><dt>分工</dt><dd>A · 提案人</dd></div>
+          <div><dt>租约</dt><dd class="lease"></dd></div>
+          <div><dt>核验</dt><dd class="job"></dd></div>
+        </dl>
+        <div class="actions"></div>
+      </article>
+      <article id="odd" aria-labelledby="odd-title">
+        <div class="row"><h2 id="odd-title"><span>02</span> 奇数余数</h2><span class="badge"></span></div>
+        <pre dir="ltr"></pre>
+        <dl>
+          <div><dt>分工</dt><dd>B · 规划员</dd></div>
+          <div><dt>租约</dt><dd class="lease"></dd></div>
+          <div><dt>核验</dt><dd class="job"></dd></div>
+        </dl>
+        <div class="actions"></div>
+      </article>
+    </div>
+  </div>
+  <footer>
+    <span>仅供隔离试验。未接入远程 Worker，不计入正式成绩。</span>
+    <span>本页绑定当前成员，请勿分享启动链接。</span>
+  </footer>
+</main>
+<dialog id="confirm" aria-labelledby="dialog-title" aria-describedby="dialog-info">
+  <h2 id="dialog-title"></h2>
+  <p id="dialog-info"></p>
+  <pre id="dialog-code" dir="ltr"></pre>
+  <div class="actions">
+    <button id="cancel" type="button" autofocus>取消</button>
+    <button id="commit" type="button"></button>
+  </div>
+</dialog>
+</body>
+</html>

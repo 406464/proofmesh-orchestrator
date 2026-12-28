@@ -1,0 +1,773 @@
+{
+  "host": "b119a20ddcfab148993a9d7297d2f939de071ed0",
+  "trace": [
+    {
+      "role": "B",
+      "op": "create",
+      "phase": "open",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "MISSING",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "MISSING",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "A",
+      "op": "propose",
+      "phase": "pending",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "MISSING",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "MISSING",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "approve",
+      "phase": "pending",
+      "actions": [
+        "approve",
+        "reject"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "MISSING",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "MISSING",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "approve",
+      "phase": "approved",
+      "actions": [
+        "claim_odd"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "OPEN",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "OPEN",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "A",
+      "op": "claim_even",
+      "phase": "approved",
+      "actions": [
+        "submit_even",
+        "fail_even"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "LEASED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": 1
+        },
+        {
+          "node": "odd",
+          "status": "OPEN",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "A",
+      "op": "fail_even",
+      "phase": "approved",
+      "actions": [
+        "reconcile",
+        "return_quota"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFYING",
+          "job": "pending",
+          "quota": "available",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "OPEN",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "A",
+      "op": "reconcile",
+      "phase": "approved",
+      "actions": [
+        "reconcile",
+        "return_quota"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFYING",
+          "job": "pending",
+          "quota": "available",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "OPEN",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "A",
+      "op": "reconcile",
+      "phase": "approved",
+      "actions": [
+        "reconcile",
+        "return_quota"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFYING",
+          "job": "pending",
+          "quota": "available",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "OPEN",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "A",
+      "op": "reconcile",
+      "phase": "approved",
+      "actions": [
+        "claim_even"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "OPEN",
+          "job": "rejected",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "OPEN",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "A",
+      "op": "claim_even",
+      "phase": "approved",
+      "actions": [
+        "submit_even",
+        "fail_even"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "LEASED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": 2
+        },
+        {
+          "node": "odd",
+          "status": "OPEN",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "A",
+      "op": "submit_even",
+      "phase": "approved",
+      "actions": [
+        "reconcile",
+        "return_quota"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFYING",
+          "job": "pending",
+          "quota": "available",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "OPEN",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "read",
+      "phase": "approved",
+      "actions": [
+        "claim_odd"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFYING",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "OPEN",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "A",
+      "op": "return_quota",
+      "phase": "approved",
+      "actions": [
+        "reconcile"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFYING",
+          "job": "pending",
+          "quota": "returned",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "OPEN",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "A",
+      "op": "reconcile",
+      "phase": "approved",
+      "actions": [
+        "reconcile"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFYING",
+          "job": "pending",
+          "quota": "returned",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "OPEN",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "A",
+      "op": "reconcile",
+      "phase": "approved",
+      "actions": [
+        "reconcile"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFYING",
+          "job": "pending",
+          "quota": "returned",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "OPEN",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "A",
+      "op": "reconcile",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "passed",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "OPEN",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "claim_odd",
+      "phase": "approved",
+      "actions": [
+        "submit_odd",
+        "fail_odd"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "LEASED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": 1
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "submit_odd",
+      "phase": "approved",
+      "actions": [
+        "reconcile",
+        "return_quota"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFYING",
+          "job": "pending",
+          "quota": "available",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "reconcile",
+      "phase": "approved",
+      "actions": [
+        "reconcile",
+        "return_quota"
+      ],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFYING",
+          "job": "pending",
+          "quota": "available",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "reconcile",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFIED",
+          "job": "passed",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "read",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFIED",
+          "job": "passed",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "read",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFIED",
+          "job": "passed",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "read",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFIED",
+          "job": "passed",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "read",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFIED",
+          "job": "passed",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "read",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFIED",
+          "job": "passed",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "read",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFIED",
+          "job": "passed",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "read",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFIED",
+          "job": "passed",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "read",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFIED",
+          "job": "passed",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "read",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFIED",
+          "job": "passed",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "read",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFIED",
+          "job": "passed",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "read",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFIED",
+          "job": "passed",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "read",
+      "phase": "approved",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFIED",
+          "job": "passed",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    },
+    {
+      "role": "B",
+      "op": "read",
+      "phase": "preflight",
+      "actions": [],
+      "leaves": [
+        {
+          "node": "even",
+          "status": "VERIFIED",
+          "job": "none",
+          "quota": "unknown",
+          "epoch": null
+        },
+        {
+          "node": "odd",
+          "status": "VERIFIED",
+          "job": "passed",
+          "quota": "unknown",
+          "epoch": null
+        }
+      ]
+    }
+  ]
+}

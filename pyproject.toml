@@ -7,7 +7,7 @@ name = "proofmesh-orchestrator"
 version = "0.1.0"
 description = "Companion orchestration, >32/378-layer DAG compiler, sorry-stub cascade engine, and M7 cutover controller for ProofMesh"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "ProofMesh contributors" }]
 dependencies = []
@@ -18,6 +18,8 @@ dev = ["pytest>=8.0"]
 [project.scripts]
 pm-orch = "proofmesh_orchestrator.cli:main"
 pm-edge-lab = "proofmesh_orchestrator.bench:main"
+
+pm-edge-members = "proofmesh_orchestrator.member:main"
 
 [tool.setuptools.package-data]
 proofmesh_orchestrator = ["bench_ui/*.html", "bench_ui/*.css", "bench_ui/*.js", "bench_ui/*.json"]

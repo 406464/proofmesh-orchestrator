@@ -1,0 +1,136 @@
+{
+  "same_second_clean": {
+    "lab_pass": true,
+    "lab_compared": 3000,
+    "lab_pending": 0,
+    "pr26_complete": true,
+    "pr26_decisions": 3000
+  },
+  "all_timeouts": {
+    "lab_pass": true,
+    "lab_compared": 3000,
+    "lab_pending": 0,
+    "pr26_complete": false,
+    "pr26_decisions": 0
+  },
+  "submission_disagreement": {
+    "lab_pass": true,
+    "lab_compared": 3000,
+    "lab_pending": 0,
+    "pr26_complete": false,
+    "pr26_decisions": 3000
+  },
+  "candidate_pending": {
+    "lab_pass": true,
+    "lab_compared": 3000,
+    "lab_pending": 1,
+    "pr26_complete": false,
+    "pr26_decisions": 3000
+  },
+  "drain": {
+    "missing_metrics_and_db": true,
+    "waiting_candidate": true
+  },
+  "local_board": {
+    "early": "blocked",
+    "local": [
+      true,
+      true,
+      true
+    ],
+    "members": [
+      "Ada",
+      "Bob",
+      "Cara"
+    ],
+    "formal": [
+      "unverified",
+      "unverified",
+      "unverified"
+    ]
+  },
+  "fanin_33": {
+    "bfs_missing": 0,
+    "children": 39,
+    "steps": 6,
+    "missing_at_creation": 32,
+    "first_missing": [
+      [
+        "__hub_L0_4",
+        "__agg_bsd_subgoal_root_L0_0",
+        "lemma_0000"
+      ]
+    ],
+    "root_comment_only": true
+  },
+  "fanin_70": {
+    "bfs_missing": 0,
+    "children": 85,
+    "steps": 13,
+    "missing_at_creation": 70,
+    "first_missing": [
+      [
+        "__hub_L0_9",
+        "__agg_bsd_subgoal_root_L0_2",
+        "lemma_0064"
+      ]
+    ],
+    "root_comment_only": true
+  },
+  "fanin_1024": {
+    "bfs_missing": 0,
+    "children": 1208,
+    "steps": 153,
+    "missing_at_creation": 1024,
+    "first_missing": [
+      [
+        "__hub_L0_131",
+        "__agg_bsd_subgoal_root_L0_24",
+        "lemma_0768"
+      ]
+    ],
+    "root_comment_only": true
+  },
+  "fanin_15523": {
+    "bfs_missing": 0,
+    "children": 18316,
+    "steps": 2292,
+    "missing_at_creation": 16009,
+    "first_missing": [
+      [
+        "__hub_L0_2003",
+        "__agg_bsd_subgoal_root_L1_15",
+        "__agg_bsd_subgoal_root_L0_480"
+      ]
+    ],
+    "root_comment_only": true
+  },
+  "chain378": {
+    "leaves": 379,
+    "depth": 3,
+    "bfs_missing": 0,
+    "children": 447,
+    "steps": 57,
+    "missing_at_creation": 376,
+    "first_missing": [
+      [
+        "__hub_L0_48",
+        "__agg_root_378_L0_5",
+        "step_160_159_to_160"
+      ]
+    ],
+    "root_comment_only": true
+  },
+  "glue_generated": {
+    "exit": 1,
+    "body": "-- discharge root via top-level obligations (direct root deps: ['even', 'odd'])",
+    "diagnostics": [
+      "unsolved goals\n⊢ 1000 % 2 = 0 ∧ 1001 % 2 = 1"
+    ]
+  },
+  "glue_control": {
+    "exit": 0,
+    "body": "exact And.intro EdgeLab.even EdgeLab.odd",
+    "diagnostics": []
+  }
+}
