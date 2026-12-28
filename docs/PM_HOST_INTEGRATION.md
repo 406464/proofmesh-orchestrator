@@ -10,7 +10,7 @@
 - **目标内网端口**：
   - `pm-host`：`127.0.0.1:8788`（`PROOFMESH_RUST_BIND`）
   - 旧 `pm-verifier-server` / `pmev-shadow`：`127.0.0.1:8791` / `:8781`
-  - `pmev-server`（西邮试点）：`10.99.0.2:28791`（业务口）、`127.0.0.1:29791`（管理口 `/metrics`、`/admin/workers`）
+  - 本机原型的 PMEV 自检使用独立的回环服务和临时端口，详见 [LOCAL_EDGE_LAB.md](LOCAL_EDGE_LAB.md)。
 - **HTTP 头强制约定**：
   - 必须携带 `Authorization: Bearer <token>` 与 `Accept-Encoding: gzip`；
   - **严禁携带 `Cookie` 或 `Origin` 头**（使 `pm-router/src/routes/github.rs` 的 `same_origin` 检查无条件放行 API 调用）。

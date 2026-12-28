@@ -1,0 +1,259 @@
+<!doctype html>
+<!-- @author 署名：406464 — 大肥鱼 @ DeepSeek Harness -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#153d38">
+<title>独立研究台 · 实测回放 | ProofMesh Edge Lab</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<style>/* @author 署名：406464 — 大肥鱼 @ DeepSeek Harness */
+:root{font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;color:#1a302f;background:#f5f7f6;--line:#dfe6e3;--green:#116b55;--teal:#11483e;--gray:#61746f;--soft:#e7f5ef;--red:#993e28}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+button,input,a{font:inherit;color:inherit}
+button,a{cursor:pointer;transition:background .16s,border-color .16s}
+button{border:1px solid #d5dfdb;border-radius:8px;background:white;font-size:14px;font-weight:550;padding:10px 16px}
+button:hover{background:#f4f8f6;border-color:#96aea4}
+button:disabled{opacity:.48;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #52ac98;outline-offset:2px}
+[hidden]{display:none!important}
+header{background:#fff;border-bottom:1px solid var(--line)}
+main,.bar{width:min(1120px,92%);margin:auto}
+.bar,.brand,.user,.actions,.heading,.graph-head,.env,nav,.filename,.options,.end,footer,.eyebrow{display:flex;align-items:center}
+.bar,.heading,.graph-head,.filename,footer{justify-content:space-between}
+.bar{min-height:68px}
+.brand{gap:10px;font-size:21px;font-weight:700;letter-spacing:-.8px;color:#133d35}
+.sep{color:#b6c5c0;font-weight:300;margin:0 3px}
+.lab{font-weight:500;font-size:18px;color:#546c66;letter-spacing:-.4px}
+.user,.eyebrow,.env,footer,.muted,small{font-size:13px;color:var(--gray)}
+.user{gap:10px}
+.user input{font-weight:600;max-width:106px;color:var(--teal);background:#f3f7f5;border:1px solid var(--line);border-radius:7px;padding:7px 10px}
+.dot,.env>span:before,.map i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#9bada8}
+.dot{margin-left:8px}
+.dot.ok,.env>span.ok:before{background:#20936d}
+.env>span.warn:before{background:#ba722b}
+.intro{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center;padding:36px 0 25px}
+.eyebrow{gap:11px}
+.tag,.badge{color:var(--green);background:#e0efe9;font-size:12px;font-weight:600;border-radius:5px;padding:4px 8px;display:inline-block;white-space:nowrap}
+.barline{background:#bccac6;width:1px;height:13px}
+code,pre,.map span,.id{font-family:"Cascadia Code",Consolas,monospace}
+h1{font-size:clamp(27px,3vw,36px);line-height:1.26;margin:12px 0 9px;letter-spacing:-1px}
+p{color:#536861;font-size:14px;line-height:1.8}
+.actions{margin-top:21px;gap:10px}
+.primary{color:white;background:var(--green);border-color:var(--green)}
+.primary:hover:enabled{background:#06513f}
+.play{font-size:11px;margin-right:4px}
+.link{font-size:14px;color:var(--green);text-decoration:none;margin-left:7px}
+.link:hover{text-decoration:underline}
+.graph{padding:18px 22px 22px;border-radius:15px;color:white;background-color:#143f38;background-image:radial-gradient(#fff2 1px,transparent 1px);background-size:15px 15px}
+.graph-head{font-size:13px;margin-bottom:16px}
+.graph-head span{color:#c3e4d7;font-variant-numeric:tabular-nums}
+.map{display:grid;grid-template-columns:39% 39%;grid-template-rows:1fr 1fr;justify-content:space-between;gap:10px 0;position:relative}
+.map svg{position:absolute;left:39%;width:22%;height:100%;fill:none;stroke:#86b6a7;stroke-width:1.75}
+.map path.passed{stroke:#86e2ae}
+.map button{display:flex;gap:9px;align-items:center;justify-content:flex-start;background:#22574e;border-color:#49776e;border-radius:8px;padding:13px;font-size:14px;white-space:nowrap}
+.map button:hover{background:#366d62}
+.map button.selected{border-color:#d0f4dc}
+.map span{font-size:11px;color:#aed0c5}
+.map i{background:#c5d7d1;margin-left:auto}
+.map .passed i{background:#7ef1b6;box-shadow:0 0 0 3px #82ffc32b}
+.map .blocked{color:#aac5bc;background:#1a4941}
+.map .claimed i{background:#ffca85}
+#map-pair{grid-column:2;grid-row:1/3;align-self:center}
+.env{gap:24px;padding-bottom:15px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.env>span:before{content:"";margin-right:7px}
+.env button,nav button,.filename button,.close{background:none;border:none;padding:0;font-size:13px}
+.env button,#refresh{margin-left:auto;color:var(--green)}
+#notice,#result{background:#e4f2ed;color:#1e6651;font-size:13px;line-height:1.6;padding:11px 15px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+#notice{margin-top:12px}
+#notice.fail,#result.fail,.badge.fail{background:#ffede7;color:var(--red)}
+nav{gap:25px;height:62px}
+nav button{font-size:15px;align-self:stretch;color:var(--gray);position:relative}
+nav button.active{color:var(--green)}
+nav button.active:after{content:"";position:absolute;bottom:10px;left:0;right:0;height:2px;background:var(--green)}
+#count{font-size:12px;background:#e6ece9;padding:1px 6px;border-radius:6px}
+#refresh{font-size:13px}
+.board{display:grid;grid-template-columns:minmax(265px,31%) minmax(0,1fr);gap:18px;align-items:start}
+.panel,dialog{border:1px solid var(--line);border-radius:13px;background:white;box-shadow:0 2px 4px #143f3804;overflow:hidden}
+.heading{gap:10px}
+aside .heading,.history .heading{padding:18px 20px}
+h2{font-size:17px}
+.row{width:100%;text-align:left;border-radius:0;border:none;border-top:1px solid var(--line);padding:17px 19px;display:grid;align-items:center;grid-template-columns:1fr auto;gap:6px}
+.row.selected{background:#eff8f4;box-shadow:inset 3px 0 var(--green)}
+.row small{grid-column:1/3;font-weight:400;font-size:12px}
+.row b{font-weight:600;font-size:15px}
+.row b span{font-weight:400;color:#849791;font-size:12px;margin-right:10px}
+.badge.blocked{background:#f1f3f2;color:#798784}
+.badge.claimed{background:#fff3db;color:#955f21}
+.badge.open{background:#eaf1fb;color:#346497}
+.detail{padding:21px 23px}
+.detail p{margin:9px 0 14px}
+.source{background:#142b2b;color:#e1ede9;border-radius:9px;overflow:hidden}
+.filename{color:#a5c4be;border-bottom:1px solid #36514d;padding:10px 15px;font:12px Consolas,monospace}
+.filename button{font:12px "Microsoft YaHei",sans-serif}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.8;margin:0;padding:16px;min-height:90px}
+.kw{color:#9cdcf6}.num{color:#ebc386}.fn{color:#9ae4b6}
+.options,.end{gap:12px;flex-wrap:wrap;font-size:13px}
+.options{margin:16px 0}
+.switch{padding:3px;border-radius:8px;background:#f0f3f2;display:flex}
+.switch button{border:none;padding:5px 13px;color:var(--gray);background:none;font-size:13px;border-radius:5px}
+.switch button.active{background:white;color:var(--green);box-shadow:0 1px 3px #0b382621}
+#bad.active{color:var(--red)}
+#lease{margin-left:auto}
+.end{border-top:1px solid var(--line);margin-top:17px;padding-top:16px}
+.end .muted{margin-right:auto;flex:1;min-width:145px}
+footer{margin:25px 0 40px;font-size:12px;gap:12px;flex-wrap:wrap}
+dialog{width:min(480px,92%);color:inherit;padding:26px;max-height:90vh;overflow:auto}
+dialog::backdrop{background:#102f2e66}
+dialog h3{font-size:14px;margin:17px 0 2px}
+dialog p{margin:8px 0}
+.close{float:right;font-size:22px}
+#records details,#records>p{border-top:1px solid var(--line);padding:15px 20px}
+summary{font-size:14px;cursor:pointer}
+summary .badge{margin:0 10px}
+details p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:11px;font-size:13px}
+@media(max-width:850px){.intro{grid-template-columns:1fr;gap:20px;padding-top:22px}.board{grid-template-columns:1fr}.env{gap:10px 16px}.map button{justify-content:center}.map i{margin-left:5px}.user label,.lab,.sep{display:none}.bar{min-height:56px}.brand{font-size:17px;gap:5px}.user{gap:5px;font-size:12px}.user input{max-width:85px}.graph{padding:14px}.map button{padding:10px 5px;gap:6px;font-size:13px}.map span{font-size:10px}.detail{padding:17px}.row{padding:13px 18px}.row small{display:none}.actions{margin-top:16px}#lease{font-size:12px}pre{font-size:13px}.intro{padding-bottom:17px}}
+@media(max-width:430px){.map span{display:none}.env button{margin-left:0}.user input{width:75px}.heading small{font-size:11px}button{padding:10px 12px}.link{margin:0}.end .muted{min-width:100%}}
+
+.bar{min-height:58px}.intro{padding:22px 0;gap:32px}.intro h1{margin-top:9px}.graph{padding:15px 19px 17px}.graph-head{margin-bottom:12px}.map button{padding:11px}
+.actions{margin-top:14px}.actions button{min-width:94px;padding:9px 16px}
+#steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#steps button{font-size:14px;line-height:22px;padding:9px 4px;white-space:nowrap;color:#516762}
+#steps span{font:12px Consolas,monospace;color:#859992;margin-right:8px}
+#steps button.visited{background:#e5f2ed;border-color:#d7e9e0;color:#28634f}
+#steps button.on,#steps button.on:hover{background:var(--green);border-color:var(--green);color:white}
+#steps button.on span{color:#cbf2dc}
+#explain{margin:13px 0 0;line-height:1.65;color:#234e43;font-size:14px}
+.env{margin-top:14px;padding-bottom:13px;gap:9px 18px}
+#result{margin-top:14px}#sample{color:#a5c4be;font-family:inherit}
+.user{font-size:13px}.user b{font-weight:600;color:#135f4a}.review{margin-top:19px;padding:16px 19px}.review b{color:#153d38;display:block;font-size:14px;margin-bottom:3px}
+nav{height:53px}
+@media(max-width:850px){#steps{grid-template-columns:repeat(3,minmax(0,1fr))}.intro{gap:16px}.user{font-size:12px}.intro h1{font-size:27px}}
+@media(max-width:500px){#steps button{font-size:12px}#steps span{font-size:10px;margin-right:4px}.user time{display:none}.env{font-size:12px}.env button{margin-left:0}.graph{padding:12px}.map button{padding:10px 4px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<div class="brand"><svg viewBox="0 0 32 32" width="31" height="31" fill="none" aria-hidden="true"><path d="M5 9 16 3l11 6v13l-11 7-11-7ZM5 9l11 7 11-7M16 16v13M5 22l11-6" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><circle cx="16" cy="16" r="3" fill="currentColor"/></svg>ProofMesh <span class="sep">/</span><span class="lab">Edge Lab</span></div>
+<div class="user"><b>离线预览 · 只读</b><time>2026.12.28</time></div>
+</div></header>
+<main>
+<section class="intro">
+<div class="intro-text">
+<div class="eyebrow"><span class="tag">独立项目</span> <code>edge-lab-r1</code> <span class="barline"></span> <span id="round">第 1 轮</span></div>
+<h1>边缘验证试验田</h1>
+<p>验证两个相邻自然数的奇偶性，再把两条证明合并为一个定理。</p>
+<div class="actions"><button id="previous">← 上一步</button><button class="primary" id="next">下一步 →</button></div>
+</div>
+<div class="graph">
+<div class="graph-head"><b>证明依赖</b><span id="progress">0 / 3 通过</span></div>
+<div class="map">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="line-even" d="M0 23H24 C59 23 44 50 77 50 H100"/><path id="line-odd" d="M0 77H24 C59 77 44 50 77 50 H100"/></svg>
+<button id="map-even" data-node="even"><span>01</span>偶数余数<i></i></button>
+<button id="map-odd" data-node="odd"><span>02</span>奇数余数<i></i></button>
+<button id="map-pair" data-node="pair"><span>03</span>合并结论<i></i></button>
+</div>
+</div>
+</section>
+<div id="steps" role="group" aria-label="实测回放步骤"></div>
+<p id="explain" aria-live="polite"></p>
+<div class="env"><span class="ok">Lean 4.36.0 实测回放</span><span class="ok">PMEV 队列自检通过</span><span>Host 本地模拟</span><button id="about">如何实际运行 ↗</button></div>
+<nav><button class="active" id="tasks-tab">任务台</button><button id="log-tab">验证记录 <span id="count">0</span></button></nav>
+<section id="tasks" class="board">
+<aside class="panel"><div class="heading"><h2>任务列表</h2><small id="open"></small></div><div id="work"></div></aside>
+<article class="panel detail">
+<div class="heading"><h2 id="title">正在载入</h2><span id="state"></span></div>
+<p id="description"></p>
+<div class="source"><div class="filename"><span>EdgeLab.Parity.lean</span><span id="sample"></span></div><pre id="code"></pre></div>
+<div id="result"></div>
+</article></section>
+<section class="panel history" id="history" hidden><div class="heading"><h2>本机验证记录</h2><small>最近 50 条 · 点击展开详情</small></div><div id="records"></div></section>
+<section class="panel review"><b>希望听到的反馈</b><p>是否保留这个独立入口和“两题合并”的流程？下一步更需要真实成员协作、远程验证，还是接入项目组的题目？</p></section>
+<footer><span>ProofMesh Orchestrator · lean4-proof 0.1.0</span><span>本机编译记录，无正式签名，不计入平台进度</span></footer>
+</main>
+<dialog id="info"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><h2>如何实际运行</h2>
+<p>本页展示一次真实的本机测试。可以切换步骤、查看任务和编译结果，页面不会联网或执行新的验证。</p>
+<h3>运行原型</h3><p>解压评审包，在已安装 Python 3.11+ 和 Lean 4.36.0 的 Windows 电脑上双击 start-edge-lab.cmd。点击“一键跑通”完成三题，也可以手动领取并试用反例。</p>
+<h3>验证范围</h3><p>这次测试中，PMEV 临时中心接受了入队和重放，对冲突返回 409。自检任务停在 queued，执行次数为 0。正式 Host 和远程 Worker 尚未接入。</p></dialog>
+<script>"use strict";
+const states=[{"items":[{"node":"even","status":"open","title":"偶数余数","deps":[],"holder_id":null,"work_id":"r1-even","positive":"by decide","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.even : (1000 : Nat) % 2 = 0 := by decide\n"},{"node":"odd","status":"open","title":"奇数余数","deps":[],"holder_id":null,"work_id":"r1-odd","positive":"by decide","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.odd : (1001 : Nat) % 2 = 1 := by decide\n"},{"node":"pair","status":"blocked","title":"合并两条结论","deps":["even","odd"],"holder_id":null,"work_id":"r1-pair","positive":"And.intro EdgeLab.even EdgeLab.odd","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.even : (1000 : Nat) % 2 = 0 := by decide\ntheorem EdgeLab.odd : (1001 : Nat) % 2 = 1 := by decide\ntheorem EdgeLab.pair : (1000 : Nat) % 2 = 0 ∧ (1001 : Nat) % 2 = 1 := And.intro EdgeLab.even EdgeLab.odd\n"}],"trials":[]},{"items":[{"node":"even","status":"claimed","title":"偶数余数","deps":[],"holder_id":"Ada","work_id":"r1-even","positive":"by decide","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.even : (1000 : Nat) % 2 = 0 := by decide\n"},{"node":"odd","status":"open","title":"奇数余数","deps":[],"holder_id":null,"work_id":"r1-odd","positive":"by decide","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.odd : (1001 : Nat) % 2 = 1 := by decide\n"},{"node":"pair","status":"blocked","title":"合并两条结论","deps":["even","odd"],"holder_id":null,"work_id":"r1-pair","positive":"And.intro EdgeLab.even EdgeLab.odd","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.even : (1000 : Nat) % 2 = 0 := by decide\ntheorem EdgeLab.odd : (1001 : Nat) % 2 = 1 := by decide\ntheorem EdgeLab.pair : (1000 : Nat) % 2 = 0 ∧ (1001 : Nat) % 2 = 1 := And.intro EdgeLab.even EdgeLab.odd\n"}],"trials":[]},{"items":[{"node":"even","status":"open","title":"偶数余数","deps":[],"holder_id":null,"work_id":"r1-even","positive":"by decide","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.even : (1000 : Nat) % 2 = 0 := by decide\n"},{"node":"odd","status":"open","title":"奇数余数","deps":[],"holder_id":null,"work_id":"r1-odd","positive":"by decide","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.odd : (1001 : Nat) % 2 = 1 := by decide\n"},{"node":"pair","status":"blocked","title":"合并两条结论","deps":["even","odd"],"holder_id":null,"work_id":"r1-pair","positive":"And.intro EdgeLab.even EdgeLab.odd","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.even : (1000 : Nat) % 2 = 0 := by decide\ntheorem EdgeLab.odd : (1001 : Nat) % 2 = 1 := by decide\ntheorem EdgeLab.pair : (1000 : Nat) % 2 = 0 ∧ (1001 : Nat) % 2 = 1 := And.intro EdgeLab.even EdgeLab.odd\n"}],"trials":[{"author_id":"Ada","local_result":{"detail":"Lean 编译未通过，首个错误在第 2 行、第 51 列。","passed":false,"status":"rejected","version":"4.36.0"},"work_id":"r1-even","lease_epoch":1,"checked_at":1798465954,"source_sha256":"b0189ead3ffc29dddf7ec5a1935ada45137631858a7ef4fa18215b175ce192a6"}]},{"items":[{"node":"even","status":"passed","title":"偶数余数","deps":[],"holder_id":null,"work_id":"r1-even","positive":"by decide","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.even : (1000 : Nat) % 2 = 0 := by decide\n"},{"node":"odd","status":"open","title":"奇数余数","deps":[],"holder_id":null,"work_id":"r1-odd","positive":"by decide","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.odd : (1001 : Nat) % 2 = 1 := by decide\n"},{"node":"pair","status":"blocked","title":"合并两条结论","deps":["even","odd"],"holder_id":null,"work_id":"r1-pair","positive":"And.intro EdgeLab.even EdgeLab.odd","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.even : (1000 : Nat) % 2 = 0 := by decide\ntheorem EdgeLab.odd : (1001 : Nat) % 2 = 1 := by decide\ntheorem EdgeLab.pair : (1000 : Nat) % 2 = 0 ∧ (1001 : Nat) % 2 = 1 := And.intro EdgeLab.even EdgeLab.odd\n"}],"trials":[{"author_id":"Ada","local_result":{"detail":"本机 Lean 编译通过，未签发正式回执。","passed":true,"status":"passed","version":"4.36.0"},"work_id":"r1-even","lease_epoch":2,"checked_at":1798465955,"source_sha256":"59449ca294373e5f3169428bf447760b806ad8f3fd52d1b78c5445a956e24f99"},{"author_id":"Ada","local_result":{"detail":"Lean 编译未通过，首个错误在第 2 行、第 51 列。","passed":false,"status":"rejected","version":"4.36.0"},"work_id":"r1-even","lease_epoch":1,"checked_at":1798465954,"source_sha256":"b0189ead3ffc29dddf7ec5a1935ada45137631858a7ef4fa18215b175ce192a6"}]},{"items":[{"node":"even","status":"passed","title":"偶数余数","deps":[],"holder_id":null,"work_id":"r1-even","positive":"by decide","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.even : (1000 : Nat) % 2 = 0 := by decide\n"},{"node":"odd","status":"passed","title":"奇数余数","deps":[],"holder_id":null,"work_id":"r1-odd","positive":"by decide","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.odd : (1001 : Nat) % 2 = 1 := by decide\n"},{"node":"pair","status":"open","title":"合并两条结论","deps":["even","odd"],"holder_id":null,"work_id":"r1-pair","positive":"And.intro EdgeLab.even EdgeLab.odd","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.even : (1000 : Nat) % 2 = 0 := by decide\ntheorem EdgeLab.odd : (1001 : Nat) % 2 = 1 := by decide\ntheorem EdgeLab.pair : (1000 : Nat) % 2 = 0 ∧ (1001 : Nat) % 2 = 1 := And.intro EdgeLab.even EdgeLab.odd\n"}],"trials":[{"author_id":"Ada","local_result":{"detail":"本机 Lean 编译通过，未签发正式回执。","passed":true,"status":"passed","version":"4.36.0"},"work_id":"r1-odd","lease_epoch":1,"checked_at":1798465956,"source_sha256":"ad7dbbbb0b3c4dbc20c0cf658eeb6c87529ab045db8f5db4154840983959e796"},{"author_id":"Ada","local_result":{"detail":"本机 Lean 编译通过，未签发正式回执。","passed":true,"status":"passed","version":"4.36.0"},"work_id":"r1-even","lease_epoch":2,"checked_at":1798465955,"source_sha256":"59449ca294373e5f3169428bf447760b806ad8f3fd52d1b78c5445a956e24f99"},{"author_id":"Ada","local_result":{"detail":"Lean 编译未通过，首个错误在第 2 行、第 51 列。","passed":false,"status":"rejected","version":"4.36.0"},"work_id":"r1-even","lease_epoch":1,"checked_at":1798465954,"source_sha256":"b0189ead3ffc29dddf7ec5a1935ada45137631858a7ef4fa18215b175ce192a6"}]},{"items":[{"node":"even","status":"passed","title":"偶数余数","deps":[],"holder_id":null,"work_id":"r1-even","positive":"by decide","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.even : (1000 : Nat) % 2 = 0 := by decide\n"},{"node":"odd","status":"passed","title":"奇数余数","deps":[],"holder_id":null,"work_id":"r1-odd","positive":"by decide","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.odd : (1001 : Nat) % 2 = 1 := by decide\n"},{"node":"pair","status":"passed","title":"合并两条结论","deps":["even","odd"],"holder_id":null,"work_id":"r1-pair","positive":"And.intro EdgeLab.even EdgeLab.odd","negative":"by exact True.intro","source":"import Init\ntheorem EdgeLab.even : (1000 : Nat) % 2 = 0 := by decide\ntheorem EdgeLab.odd : (1001 : Nat) % 2 = 1 := by decide\ntheorem EdgeLab.pair : (1000 : Nat) % 2 = 0 ∧ (1001 : Nat) % 2 = 1 := And.intro EdgeLab.even EdgeLab.odd\n"}],"trials":[{"author_id":"Ada","local_result":{"detail":"本机 Lean 编译通过，未签发正式回执。","passed":true,"status":"passed","version":"4.36.0"},"work_id":"r1-pair","lease_epoch":1,"checked_at":1798465957,"source_sha256":"7160f400626f6ad854700b568b7e01853ba0cd53345ffd24d4b38a93d073d0ba"},{"author_id":"Ada","local_result":{"detail":"本机 Lean 编译通过，未签发正式回执。","passed":true,"status":"passed","version":"4.36.0"},"work_id":"r1-odd","lease_epoch":1,"checked_at":1798465956,"source_sha256":"ad7dbbbb0b3c4dbc20c0cf658eeb6c87529ab045db8f5db4154840983959e796"},{"author_id":"Ada","local_result":{"detail":"本机 Lean 编译通过，未签发正式回执。","passed":true,"status":"passed","version":"4.36.0"},"work_id":"r1-even","lease_epoch":2,"checked_at":1798465955,"source_sha256":"59449ca294373e5f3169428bf447760b806ad8f3fd52d1b78c5445a956e24f99"},{"author_id":"Ada","local_result":{"detail":"Lean 编译未通过，首个错误在第 2 行、第 51 列。","passed":false,"status":"rejected","version":"4.36.0"},"work_id":"r1-even","lease_epoch":1,"checked_at":1798465954,"source_sha256":"b0189ead3ffc29dddf7ec5a1935ada45137631858a7ef4fa18215b175ce192a6"}]}];
+const $ = id=>document.getElementById(id);
+const stages=[
+ ["初始任务","even","两个小题可以独立领取。合并题暂时锁定，提前领取时返回 HTTP 409。"],
+ ["领取任务","even","Ada 领取了第一题，租约有效期为 5 分钟。第二题仍向其他人开放。"],
+ ["反例退回","even","第一题使用了错误证明。Lean 指出错误位置，任务重新开放，失败记录保留。"],
+ ["重试通过","even","重新领取后改用 by decide。第一题通过，第二题仍可领取。"],
+ ["合并解锁","pair","两道叶子题均已通过。现在可以引用两条证明，合并为一个定理。"],
+ ["全部通过","pair","合并题也通过了本机编译。共提交 4 次，包含一次错误证明。展开验证记录可查看结果。"]
+];
+let step=0;
+function tag(name,text,cls=""){const el=document.createElement(name);el.textContent=text;el.className=cls;return el}
+function tab(log) {
+ $("tasks").hidden=log;$("history").hidden=!log;
+ $("log-tab").classList.toggle("active",log);$("tasks-tab").classList.toggle("active",!log);
+}
+function renderCode(text) {
+  const tokens = text.split(/(\b(?:import|theorem|by|decide|exact)\b|\b\d+\b|EdgeLab\.\w+)/);
+  $("code").replaceChildren(...tokens.map((x,i) => i%2 ?
+    tag("span",x,/^\d/.test(x)?"num":x.startsWith("EdgeLab.")?"fn":"kw") : document.createTextNode(x)));
+}
+
+const labels={open:"可领取",claimed:"已领取",passed:"本地通过",blocked:"待解锁"};
+function showNode(node){
+ const s=states[step],it=s.items.find(i=>i.node===node);
+ tab(false);
+ $("work").replaceChildren();
+ s.items.forEach((i,n)=>{
+  const btn=tag("button","","row"+(node===i.node?" selected":""));
+  const title=tag("b",i.title);title.prepend(tag("span","0"+(n+1)));
+  btn.append(title,tag("span",labels[i.status],"badge "+i.status),tag("small",i.holder_id?"领取人 · "+i.holder_id:i.deps.length?"依赖 01、02":"独立叶子任务"));
+  const card=$("map-"+i.node);
+  btn.onclick=card.onclick=()=>showNode(i.node);
+  card.className=i.status+(i.node===node?" selected":"");card.title=i.title+" · "+labels[i.status];
+  const line=$("line-"+i.node); if(line) line.classList.toggle("passed",i.status==="passed");
+  $("work").append(btn);
+ });
+ $("title").textContent=it.title;
+ $("description").textContent={even:"证明 1000 除以 2 的余数为 0。",odd:"证明 1001 除以 2 的余数为 1。",pair:"引用两条已通过的叶子证明，用 And.intro 合并结论。"}[node];
+ $("state").replaceChildren(tag("span",labels[it.status],"badge "+it.status));
+ const bad=step===2&&node==="even";
+ renderCode(bad?it.source.slice(0,-it.positive.length-1)+it.negative+"\n":it.source);
+ $("sample").textContent=bad?"错误证明":"正例源码";
+ const r=s.trials.find(t=>t.work_id===it.work_id);
+ $("result").className=r&&!r.local_result.passed?"fail":"";
+ $("result").textContent=r?r.local_result.detail:it.status==="blocked"?"需先完成两道叶子题。":it.status==="claimed"?"本轮由 Ada 领取，等待提交。":"此步尚未提交该任务。";
+}
+function show(n){
+ step=n;
+ const s=states[n];
+ $("round").textContent="步骤 "+(n+1)+" / "+stages.length;
+ $("steps").replaceChildren(...stages.map((a,j)=>{
+   const b=tag("button",a[0],j===n?"on":j<n?"visited":"");
+   b.prepend(tag("span","0"+(j+1)));b.onclick=()=>show(j);
+   b.setAttribute("aria-current",j===n?"step":"false");return b;
+ }));
+ $("explain").textContent=stages[n][2];$("previous").disabled=n===0;
+ $("next").textContent=n===5?"从头回看 ↺":"下一步 →";
+ $("progress").textContent=s.items.filter(i=>i.status==="passed").length+" / 3 通过";
+ $("open").textContent=s.items.filter(i=>i.status==="open").length+" 个可领取";
+ $("count").textContent=s.trials.length;
+ $("records").replaceChildren();
+ if(!s.trials.length) $("records").append(tag("p","此步尚无提交，切换到后续步骤查看记录。"));
+ for(const r of s.trials){
+  const d=tag("details",""),v=r.local_result;
+  const i=s.items.find(it=>it.work_id===r.work_id);
+  const summary=tag("summary",i.title+" · "+r.author_id+"  ");
+  summary.append(tag("span",v.passed?"本地通过":"编译拒绝","badge "+(v.passed?"passed":"fail")),tag("small",new Date(1000*r.checked_at).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai"})+" 北京时间"));
+  d.append(summary,tag("p",[v.detail,"Lean "+v.version+" · 租约代次 "+r.lease_epoch,"源码 SHA-256 "+r.source_sha256,"正式状态 unverified · 无签名"].join("\n")));
+  $("records").append(d);
+ }
+ showNode(stages[n][1]);
+}
+$("previous").onclick=()=>show(Math.max(0,step-1));
+$("next").onclick=()=>show((step+1)%stages.length);
+$("tasks-tab").onclick=()=>tab(false);
+$("log-tab").onclick=()=>tab(true);
+$("about").onclick=()=>$("info").showModal();
+show(0);</script>
+</body></html>

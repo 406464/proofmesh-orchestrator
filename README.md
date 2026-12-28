@@ -22,6 +22,10 @@
 
 ---
 
+## 本地研究台
+
+在仓库根目录运行 `python -B -m proofmesh_orchestrator.bench --open`，或在 Windows 双击 `start-edge-lab.cmd`。参阅[试验田操作与验收说明](docs/LOCAL_EDGE_LAB.md)。使用本机 Lean 编译固定样例，默认仅监听回环地址。
+
 ## 快速开始
 
 ```bash

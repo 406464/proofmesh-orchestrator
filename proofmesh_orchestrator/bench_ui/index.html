@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- @author 署名：406464 — 大肥鱼 @ DeepSeek Harness -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#153d38">
+<title>边缘验证试验田 · ProofMesh</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/bench.js" defer></script>
+</head>
+<body>
+<header><div class="bar">
+<div class="brand"><svg viewBox="0 0 32 32" width="31" height="31" fill="none" aria-hidden="true"><path d="M5 9 16 3l11 6v13l-11 7-11-7ZM5 9l11 7 11-7M16 16v13M5 22l11-6" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><circle cx="16" cy="16" r="3" fill="currentColor"/></svg>ProofMesh <span class="sep">/</span><span class="lab">Edge Lab</span></div>
+<div class="user"><label for="member">本地成员</label><input id="member" value="Ada" maxlength="24" autocomplete="off" spellcheck="false" aria-label="本地成员昵称"><span class="dot" id="conn"></span>仅本机</div>
+</div></header>
+<main>
+<section class="intro">
+<div class="intro-text">
+<div class="eyebrow"><span class="tag">独立项目</span> <code>edge-lab-r1</code> <span class="barline"></span> <span id="round">第 1 轮</span></div>
+<h1>边缘验证试验田</h1>
+<p>验证两个相邻自然数的奇偶性，再把两条证明合并为一个定理。</p>
+<div class="actions"><button id="auto" class="primary"><span class="play">▶</span> 一键跑通</button><button id="restart">新一轮</button><a class="link" download href="/lab/export">导出记录 ↓</a></div>
+</div>
+<div class="graph">
+<div class="graph-head"><b>证明依赖</b><span id="progress">0 / 3 通过</span></div>
+<div class="map">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="line-even" d="M0 23H24 C59 23 44 50 77 50 H100"/><path id="line-odd" d="M0 77H24 C59 77 44 50 77 50 H100"/></svg>
+<button id="map-even" data-node="even"><span>01</span>偶数余数<i></i></button>
+<button id="map-odd" data-node="odd"><span>02</span>奇数余数<i></i></button>
+<button id="map-pair" data-node="pair"><span>03</span>合并结论<i></i></button>
+</div>
+</div>
+</section>
+<div class="env"><span id="lean">检查 Lean…</span><span id="edge">检查 PMEV…</span><span>Host 本地模拟</span><button id="about">接入说明 ↗</button></div>
+<div id="notice" role="status" hidden></div>
+<nav><button class="active" id="tasks-tab">任务台</button><button id="log-tab">验证记录 <span id="count">0</span></button><button id="refresh" aria-label="刷新状态">↻ 刷新</button></nav>
+<section id="tasks" class="board">
+<aside class="panel"><div class="heading"><h2>任务列表</h2><small id="open"></small></div><div id="work"></div></aside>
+<article class="panel detail">
+<div class="heading"><h2 id="title">正在载入</h2><span id="state"></span></div>
+<p id="description"></p>
+<div class="source"><div class="filename"><span>EdgeLab.Parity.lean</span><button id="copy">复制源码</button></div><pre id="code"></pre></div>
+<div class="options"><span>证明样例</span><div class="switch"><button id="good" class="active">正例</button><button id="bad">反例</button></div><small id="lease"></small></div>
+<div id="result" hidden></div>
+<div class="end"><span class="muted" id="hint"></span><button id="release" hidden>释放</button><button class="primary" id="go" disabled>领取任务</button></div>
+</article></section>
+<section class="panel history" id="history" hidden><div class="heading"><h2>本机验证记录</h2><small>最近 50 条 · 点击展开详情</small></div><div id="records"></div></section>
+<footer><span>ProofMesh Orchestrator · lean4-proof 0.1.0</span><span>本地编译结果不计入平台正式进度</span></footer>
+</main>
+<dialog id="info"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><h2>接入说明</h2>
+<p>此项目仅监听本机回环地址。昵称用于演示成员领取与租约隔离，无需登录。切换昵称可以检查另一名成员能否抢占任务。</p>
+<h3>本机 Lean</h3><p id="lean-detail"></p>
+<h3>Edge Verifier</h3><p id="edge-detail"></p>
+<h3>ProofMesh Host</h3><p>复用真实研究台清单，工作、租约和交付存储由本地 SQLite 模拟。导出的 JSON 含项目配置、两道叶子任务的 v4 请求示例和记录。合并题仅在本机组装。</p>
+<p>本地通过的交付保留 <code>unverified</code> 和空签名。未向正式站点发送数据。</p></dialog>
+<dialog id="new-round"><h2>开始新一轮？</h2><p>任务进度将从头开始，历史记录保留。请先释放尚未提交的任务。</p><form method="dialog" class="actions"><button>取消</button><button id="confirm" class="primary">开始新一轮</button></form></dialog>
+</body></html>

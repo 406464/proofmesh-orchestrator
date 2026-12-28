@@ -17,6 +17,10 @@ dev = ["pytest>=8.0"]
 
 [project.scripts]
 pm-orch = "proofmesh_orchestrator.cli:main"
+pm-edge-lab = "proofmesh_orchestrator.bench:main"
+
+[tool.setuptools.package-data]
+proofmesh_orchestrator = ["bench_ui/*.html", "bench_ui/*.css", "bench_ui/*.js", "bench_ui/*.json"]
 
 [tool.setuptools.packages.find]
 include = ["proofmesh_orchestrator*"]
