@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "proofmesh-orchestrator"
+version = "0.1.0"
+description = "Companion orchestration, >32/378-layer DAG compiler, sorry-stub cascade engine, and M7 cutover controller for ProofMesh"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "ProofMesh contributors" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+pm-orch = "proofmesh_orchestrator.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["proofmesh_orchestrator*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
