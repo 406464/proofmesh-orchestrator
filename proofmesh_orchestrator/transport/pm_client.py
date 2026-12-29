@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import re
 from typing import Any
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 from .http_pool import HttpEndpointClient, UncertainWriteError
 
@@ -34,6 +35,28 @@ def _matching(reply: Any, **fields: Any) -> dict[str, Any]:
     ):
         raise RuntimeError("missing or mismatched Host response fields")
     return reply
+
+
+def job_state(job):
+    if job.get("pending") is True and job.get("status") in ("QUEUED", "RUNNING", "PENDING"):
+        return "pending"
+    if job.get("pending") is not False:
+        return "unknown"
+    result = job.get("result")
+    if not isinstance(result, dict) or result.get("retryable") is True:
+        return "fault"
+    if (job.get("status") == "DONE" and result.get("ok") is True
+            and result.get("trusted") is True and result.get("verified") is True
+            and ((job.get("operation") == "propose_replan" and result.get("outcome") == "passed")
+                 or (job.get("operation") == "submit_proof" and result.get("status") == "VERIFIED"
+                     and result.get("outcome", "passed") == "passed"))):
+        return "passed"
+    if (job.get("status") == "DONE" and result.get("ok") is False and result.get("trusted") is True and
+            (result.get("execution_class") == "PROOF_REJECTED" or
+             result.get("error_code") in ("COMPILE_ERROR", "PROOF_REJECTED") or
+             result.get("failure_class") == "proof_rejected")):
+        return "rejected"
+    return "fault"
 
 
 class ProposalReviewPending(RuntimeError):
@@ -371,6 +394,49 @@ class PmHostClient:
         if type(node.get("version")) is not int or node["version"] < 1:
             raise RuntimeError("invalid node version")
         return node
+
+    def read_handoff(self, link: str, *, expected_version: int | None = None,
+                     include_notes: bool = False) -> dict[str, Any]:
+        """Look up a PM workbench link on this client only. No claims, drafts or writes.
+
+        A task link returns one open-node page. Continue with list_open_nodes_page.
+        A node link returns its detail and optionally the five most recent notes.
+        The copied version, when known, is supplied separately by the caller.
+        """
+        if not isinstance(link, str) or len(link) > 2048 or not link.isascii() or not link.isprintable():
+            raise ValueError("invalid workbench link")
+        if type(include_notes) is not bool or (expected_version is not None and
+                (type(expected_version) is not int or expected_version < 1)):
+            raise ValueError("invalid handoff options")
+        # The origin of pasted text is never used for routing or authentication.
+        try:
+            url = urlsplit(link)
+            fields = parse_qsl(url.query, strict_parsing=True, keep_blank_values=True, max_num_fields=1)
+            valid = ((not url.scheme and not url.netloc and link.startswith("/workbench/")) or
+                     (url.scheme in ("http", "https") and url.hostname and url.username is None))
+        except ValueError:
+            raise ValueError("invalid workbench link") from None
+        match = re.fullmatch(r"/workbench/([^/]+)/?", url.path)
+        if not valid or not match or url.fragment or " " in link or "\\" in link:
+            raise ValueError("invalid workbench link")
+        task = _entity_id(unquote(match[1]))
+        if not fields:
+            if expected_version is not None or include_notes:
+                raise ValueError("node link required")
+            return {"page": self.list_open_nodes_page(task)}
+        if fields[0][0] != "node":
+            raise ValueError("invalid workbench link")
+        node = _entity_id(fields[0][1])
+        detail = self.get_task_node(task, node)
+        if expected_version is not None and detail["version"] != expected_version:
+            raise RuntimeError("node version changed, refresh before continuing")
+        if not include_notes:
+            return {"node": detail}
+        notes = self.list_node_notes(task, node)
+        current = self.get_task_node(task, node)
+        if current["version"] != detail["version"]:
+            raise RuntimeError("node version changed while reading notes")
+        return {"node": current, "notes": notes}
 
     def list_node_notes(self, task_id: str, node_id: str, *, limit: int = 5) -> dict[str, Any]:
         """Read only the requested node. Preserve the Host's peer-content delimiters."""

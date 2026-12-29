@@ -1,4 +1,4 @@
-"""ProofMesh companion orchestrator: DAG compiler, sorry-stub cascade, and M7 cutover."""
+"""Optional ProofMesh clients and isolated engineering experiments."""
 
 from __future__ import annotations
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "proofmesh-orchestrator"
 version = "0.1.0"
-description = "Companion orchestration, >32/378-layer DAG compiler, sorry-stub cascade engine, and M7 cutover controller for ProofMesh"
+description = "Optional ProofMesh handoff client, local graph experiments and read-only verifier diagnostics"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

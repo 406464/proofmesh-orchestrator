@@ -5,6 +5,8 @@ from __future__ import annotations
 from .shadow_auditor import (
     DrainReadiness,
     ShadowAuditReport,
+    WindowEvidence,
+    summarize_shadow,
     audit_shadow_window,
     check_d12_drain_ready,
 )
@@ -12,6 +14,8 @@ from .shadow_auditor import (
 __all__ = [
     "DrainReadiness",
     "ShadowAuditReport",
+    "WindowEvidence",
+    "summarize_shadow",
     "audit_shadow_window",
     "check_d12_drain_ready",
 ]

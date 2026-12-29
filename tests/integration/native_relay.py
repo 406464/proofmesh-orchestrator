@@ -11,10 +11,9 @@ import time
 from urllib.parse import quote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from proofmesh_orchestrator.member_round import job_state
 from proofmesh_orchestrator.transport.http_pool import HttpEndpointClient
 from proofmesh_orchestrator.transport.pm_client import (
-    PmHostClient, ProposalReviewPending, ProposalVerificationPending,
+    PmHostClient, ProposalReviewPending, ProposalVerificationPending, job_state,
 )
 
 TASK = "relay_test"
@@ -159,7 +158,8 @@ def pilot(owner, author, reviewer, successor, source):
     author.call_mcp_tool("save_checkpoint", dict(node_id="pairStep", lease_epoch=first["lease_epoch"],
         version=first["version"], code=prefix, note="Expand the product.", release=True,
         submission_id=secrets.token_hex(16)))
-    notes = successor.list_node_notes(TASK, "pairStep")
+    handoff = successor.read_handoff(f"/workbench/{TASK}?node=pairStep", include_notes=True)
+    notes = handoff["notes"]
     expect(notes["notes"][0]["note_id"] == note["note_id"], "note lost")
     page = successor.list_open_nodes_page(TASK, limit=1)
     cursor = page["next_after_node_id"]
@@ -168,7 +168,7 @@ def pilot(owner, author, reviewer, successor, source):
     opened = {n["node_id"]: n for n in page["nodes"] + last["nodes"]}
     expect(last["next_after_node_id"] is None and set(opened) == {"tripleStep", "pairStep"}
            and opened["pairStep"]["has_checkpoint"], "invalid open work")
-    detail = successor.get_task_node(TASK, "pairStep")
+    detail = handoff["node"]
     expect(detail["version"] == first["version"] and detail["status"] == "OPEN", "changed target")
     print("relay note and two work pages recovered")
     for member, node in [(successor, "pairStep"), (author, "tripleStep")]:
@@ -176,6 +176,7 @@ def pilot(owner, author, reviewer, successor, source):
         proof = proofs[node]
         if node == "pairStep":
             expect(claim["lease_epoch"] > first["lease_epoch"], "stale lease")
+            expect(claim["version"] == detail["version"], "version changed before claim")
             saved = json.loads(claim["draft_checkpoint"])
             expect(saved["note"] == "Expand the product." and saved["partial_code"] == prefix,
                    "checkpoint lost")

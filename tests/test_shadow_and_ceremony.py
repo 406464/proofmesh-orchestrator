@@ -1,13 +1,16 @@
 # @author 署名：406464 — 大肥鱼 @ DeepSeek Harness
 from __future__ import annotations
 
+from hashlib import sha256
 from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
 
 from proofmesh_orchestrator.ceremony import CeremonySpec, build_ceremony_plan
-from proofmesh_orchestrator.cutover import audit_shadow_window, check_d12_drain_ready
+from proofmesh_orchestrator.cutover import (
+    WindowEvidence, audit_shadow_window, check_d12_drain_ready, summarize_shadow,
+)
 
 
 def _hex_key(byte_val: int) -> str:
@@ -52,7 +55,7 @@ INSERT OR IGNORE INTO lost VALUES (1, 0);
 
 
 class ShadowTests(unittest.TestCase):
-    now = 1_800_000_000_000
+    now = 1_700_000_000_000  # Historical fixture, including when exercised through the CLI.
     start = now - 72 * 3_600_000
 
     def setUp(self) -> None:
@@ -62,6 +65,7 @@ class ShadowTests(unittest.TestCase):
         self.db = sqlite3.connect(self.path)
         self.addCleanup(self.db.close)
         self.db.executescript(SCHEMA)
+        self.ingress = {}
         self.add("same", self.start)
         self.add("second", self.now, verdict="rejected")
         self.add("same", self.now - 1000, lane="AXIOMS")
@@ -72,6 +76,8 @@ class ShadowTests(unittest.TestCase):
                     'expected','enqueued_or_replayed',?)
         """, (self.now - 1,))
         self.db.commit()
+        key = ("L1", sha256(b"same").hexdigest())
+        self.ingress[key] = (self.ingress[key][0], 2)
         self.metrics = dict(host_counts={"L1": [3, 2], "AXIOMS": [1, 1]},
                             observation_start_ms=self.start, observation_end_ms=self.now,
                             sampled_at_ms=self.now, interruptions=0, pending_quarantine_notices=0)
@@ -80,6 +86,8 @@ class ShadowTests(unittest.TestCase):
                           dispatch_stopped=True)
 
     def add(self, name, at, lane="L1", verdict="passed"):
+        digest = sha256(("input-" + name).encode()).hexdigest()
+        self.ingress[lane, sha256(name.encode()).hexdigest()] = (digest, 1)
         self.db.execute("""
             INSERT INTO submissions(lane,request_id,endpoint,primary_status,primary_code,
                                     candidate_status,candidate_code,class,kind,at_ms)
@@ -89,11 +97,20 @@ class ShadowTests(unittest.TestCase):
             INSERT INTO jobs(lane,request_id,request_sha256,capability,followed,primary_verdict,
                              candidate_verdict,class,kind,deadline_ms,at_ms)
             VALUES (?,?,?,?,1,?,?,'match','verdict',?,?)
-        """, (lane, name, "0" * 64, "lean4:" + lane.lower(), verdict, verdict, at + 30000, at))
+        """, (lane, name, digest, "lean4:" + lane.lower(), verdict, verdict, at + 30000, at))
+
+    def evidence(self):
+        proof = WindowEvidence(self.start, self.now, True, self.ingress, 0, 0, len(self.ingress), True, 30)
+        return {**self.metrics, "window": proof}
 
     def audit(self, **overrides):
-        return audit_shadow_window(self.path, now_ms=self.now, min_compared=3,
-                                   evidence={**self.metrics, **overrides})
+        return audit_shadow_window(self.path, now_ms=self.now, evidence={**self.evidence(), **overrides})
+
+    def fill_formal_window(self):
+        for n in range(2997):
+            self.add(f"evidence-{n}", self.start + n * 86000)
+        self.db.commit()
+        self.metrics["host_counts"]["L1"] = [3000, 2999]
 
     def drain(self, **overrides):
         return check_d12_drain_ready({**self.empty, **overrides},
@@ -106,7 +123,11 @@ class ShadowTests(unittest.TestCase):
     def test_whole_journal_per_lane_success_and_drain(self):
         before = self.path.read_bytes()
         report = self.audit()
-        self.assertTrue(report.gate_passed, report.reasons)
+        self.assertEqual(report.reasons, ("insufficient_compared_jobs=3<3000",))
+        trial = summarize_shadow(self.path, min_compared=3, now_ms=self.now)
+        self.assertTrue(trial["target_met"])
+        self.assertNotIn("gate_passed", trial)
+        self.assertNotIn("ready_to_switch", trial)
         self.assertEqual(report.compared_jobs, 3)
         self.assertEqual(report.per_lane_compared, {"L1": 2, "AXIOMS": 1})
         self.assertEqual(report.per_lane_submissions, {"L1": 3, "AXIOMS": 1})
@@ -119,6 +140,9 @@ class ShadowTests(unittest.TestCase):
                                              now_ms=self.now).gate_passed)
 
     def test_every_required_measurement_must_be_present_and_fresh(self):
+        self.fill_formal_window()
+        self.assertTrue(self.audit().gate_passed)
+        self.assertFalse(self.audit(window=None).gate_passed)
         for name in self.metrics:
             with self.subTest(missing=name):
                 self.assertFalse(self.audit(**{name: None}).gate_passed)
@@ -129,30 +153,105 @@ class ShadowTests(unittest.TestCase):
             dict(sampled_at_ms=self.now - 60_001),
             dict(sampled_at_ms=self.now + 1),
             dict(pending_quarantine_notices=3), dict(pending_quarantine_notices=-1),
-            dict(host_counts={"L1": [4, 3]}),
-            dict(host_counts={"L1": [2, 2], "AXIOMS": [2, 1]}),  # same totals, wrong lanes
-            dict(host_counts={"L1": [3, 3], "AXIOMS": [1, 1]}),
-            dict(host_counts={"L1": [3, 2], "AXIOMS": [1, 1], "L2": [1, 1]}),
-            dict(host_counts={"L1": [3, 2], "AXIOMS": [1, True]}),
+            dict(host_counts={"L1": [3001, 3000]}),
+            dict(host_counts={"L1": [2999, 2999], "AXIOMS": [2, 1]}),  # same totals, wrong lanes
+            dict(host_counts={"L1": [3000, 3000], "AXIOMS": [1, 1]}),
+            dict(host_counts={"L1": [3000, 2999], "AXIOMS": [1, 1], "L2": [1, 1]}),
+            dict(host_counts={"L1": [3000, 2999], "AXIOMS": [1, True]}),
         ]:
             with self.subTest(overrides=overrides):
                 self.assertFalse(self.audit(**overrides).gate_passed)
         for opts in [dict(window_hours=1), dict(window_hours=float("nan")),
                      dict(min_compared=True), dict(min_compared=0),
                      dict(pending_quarantine_notices=1, require_quarantine_outbox_clean=False)]:
-            report = audit_shadow_window(self.path, now_ms=self.now, evidence=self.metrics,
-                                         **{"min_compared": 3, **opts})
+            report = audit_shadow_window(self.path, now_ms=self.now, evidence=self.evidence(), **opts)
             self.assertFalse(report.gate_passed)
 
     def test_default_3000_job_window(self):
-        for n in range(2997):
-            self.add(f"evidence-{n}", self.start + n * 86000)
-        self.db.commit()
-        self.metrics["host_counts"]["L1"] = [3000, 2999]
-        report = audit_shadow_window(self.path, evidence=self.metrics, now_ms=self.now)
+        self.fill_formal_window()
+        report = self.audit()
         self.assertTrue(report.gate_passed, report.reasons)
         self.assertEqual(report.compared_jobs, 3000)
         self.assertEqual(report.submission_gaps, 0)
+
+    def test_historical_missing_mirror_is_closed_not_inflight(self):
+        self.add("archived", self.start - 1)
+        self.change("""UPDATE jobs SET followed=0, class='inconclusive', kind='not_mirrored',
+                    candidate_verdict=NULL WHERE request_id='archived'""")
+        self.change("""UPDATE submissions SET class='inconclusive', kind='plan_unavailable',
+                    candidate_code='plan_rejected',candidate_status=422 WHERE request_id='archived'""")
+        drain = self.drain()
+        self.assertTrue(drain.outgoing_drained)
+        self.assertEqual(drain.shadow_inflight_jobs, 0)
+        self.assertEqual(drain.closed_uncompared_jobs, 1)
+        self.assertEqual(drain.unknown_shadow_jobs, 0)
+        self.assertIn("closed_uncompared_jobs=1", drain.reasons)
+        self.assertFalse(drain.ready_to_switch)
+        self.assertFalse(self.audit().gate_passed)
+        self.assertFalse(self.drain(active_leases=1).outgoing_drained)
+        self.assertIsNone(self.drain(busy_slots=None).outgoing_drained)
+        self.assertIsNone(self.drain(sampled_at_ms=self.now - 1).outgoing_drained)
+
+    def test_closed_timeout_and_missing_terminal_fields_are_distinct(self):
+        self.change("""UPDATE jobs SET class='inconclusive',kind='candidate_unsettled',
+                    candidate_verdict=NULL WHERE request_id='second'""")
+        self.change("UPDATE jobs SET kind=NULL WHERE lane='AXIOMS'")
+        summary = summarize_shadow(self.path, min_compared=1000, now_ms=self.now)
+        self.assertEqual(summary["closed_uncompared_jobs"], 1)
+        self.assertEqual(summary["unknown_shadow_jobs"], 1)
+        self.assertEqual(summary["shadow_inflight_jobs"], 0)
+        self.assertFalse(summary["target_met"])
+        self.assertFalse(self.drain().ready_to_switch)
+        self.change("UPDATE jobs SET class=NULL,kind=NULL WHERE request_id='second'")
+        self.assertEqual(self.drain().shadow_inflight_jobs, 1)
+        self.assertEqual(self.drain().closed_uncompared_jobs, 0)
+
+    def test_diagnostic_cli_does_not_leak_or_certify(self):
+        from contextlib import redirect_stdout
+        import io
+        import json
+        from proofmesh_orchestrator.cli import main
+
+        args = ["summarize-shadow", "--shadow-db", str(self.path), "--min-compared", "2"]
+        with redirect_stdout(io.StringIO()) as stream:
+            self.assertEqual(main(args), 0)
+        view = json.loads(stream.getvalue())
+        self.assertEqual(view["scope"], "diagnostic")
+        self.assertEqual(view["submissions"], 4)
+        self.assertEqual(view["total_jobs"], 3)
+        self.assertTrue(view["target_met"])
+        self.assertNotIn("same", stream.getvalue())
+        self.assertNotIn(sha256(b"same").hexdigest(), stream.getvalue())
+        self.assertNotIn("gate_passed", view)
+        self.assertNotIn("ready_to_switch", view)
+        self.change("DROP TABLE lost")
+        with redirect_stdout(io.StringIO()) as stream:
+            self.assertEqual(main(args), 1)
+        self.assertIsNone(json.loads(stream.getvalue())["target_met"])
+
+    def test_whole_journal_serialized_evidence_and_replay_counts(self):
+        from dataclasses import asdict
+
+        self.fill_formal_window()
+        proof = asdict(self.evidence()["window"])
+        proof["ingress"] = [dict(lane=lane, id_hash=h, request_sha256=fp, sends=n)
+                            for (lane, h), (fp, n) in self.ingress.items()]
+        self.assertTrue(self.audit(window=proof).gate_passed)
+        proof["ingress"][0]["sends"] = 1
+        self.assertIn("missing_or_inconsistent_external_evidence", self.audit(window=proof).reasons)
+        proof["ingress"][0]["sends"] = 2
+        proof["ingress"].append(proof["ingress"][1])
+        self.assertFalse(self.audit(window=proof).gate_passed)
+
+    def test_mismatched_or_draft_request_never_counts(self):
+        self.fill_formal_window()
+        self.assertTrue(self.audit().gate_passed)
+        k = ("L1", sha256(b"second").hexdigest())
+        self.ingress[k] = ("9" * 64, 1)
+        self.assertIn("missing_or_inconsistent_external_evidence", self.audit().reasons)
+        self.change("UPDATE jobs SET capability='lean4:l1-draft' WHERE request_id='second'")
+        self.assertEqual(self.audit().compared_jobs, 2999)
+        self.assertFalse(self.drain().ready_to_switch)
 
     def test_empty_ledger_or_activity_after_drain_snapshot(self):
         self.assertFalse(self.drain(sampled_at_ms=self.now - 1).ready_to_switch)
@@ -259,7 +358,9 @@ class ShadowTests(unittest.TestCase):
             with self.subTest(sql=sql):
                 restore = '\n'.join(self.db.iterdump())
                 self.change(sql)
-                self.assertFalse(self.audit().gate_passed)
+                report = self.audit()
+                self.assertFalse(report.gate_passed)
+                self.assertTrue(any(not r.startswith("insufficient_compared_jobs") for r in report.reasons))
                 self.assertFalse(self.drain().ready_to_switch)
                 self.db.executescript("DROP TABLE IF EXISTS jobs; DROP TABLE IF EXISTS submissions;"
                                       "DROP TABLE IF EXISTS lost;" + restore)

@@ -8,15 +8,15 @@ import json
 from pathlib import Path
 import signal
 import sys
-from typing import Sequence
+from typing import TYPE_CHECKING, Sequence
 
-from .cascade import compute_cascade_impact, lower_chain_to_parallel_implications
-from .ceremony import CeremonySpec, build_ceremony_plan
-from .cutover import audit_shadow_window, check_d12_drain_ready
-from .graph import LogicalDag, LogicalNode, compile_dag
+if TYPE_CHECKING:
+    from .graph import LogicalDag
 
 
 def _demo_consecutive_dag() -> LogicalDag:
+    from .graph import LogicalDag, LogicalNode
+
     return LogicalDag(
         module_name="Pilot.Consecutive",
         nodes=(
@@ -34,6 +34,8 @@ def _demo_consecutive_dag() -> LogicalDag:
 
 
 def _demo_high_fanin_dag(fanin: int) -> LogicalDag:
+    from .graph import LogicalDag, LogicalNode
+
     leaves = [
         LogicalNode(f"lemma_{i:04d}", f"1 + {i} = {i} + 1")
         for i in range(fanin)
@@ -60,22 +62,27 @@ def _read_evidence(path: Path | None):
         return obj
 
     try:
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("expected a local evidence file")
         with path.open("rb") as stream:
-            raw = stream.read(1024 * 1024 + 1)
-        if len(raw) > 1024 * 1024 or b"\0" in raw:
+            raw = stream.read(32 * 1024 * 1024 + 1)
+        if len(raw) > 32 * 1024 * 1024 or b"\0" in raw:
             raise ValueError("invalid evidence")
         obj = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique)
         if isinstance(obj, dict):
             return obj
     except (OSError, ValueError, RecursionError):
         pass
-    raise ValueError("Expected one valid JSON evidence object (up to 1 MiB)")
+    raise ValueError("Expected one valid JSON evidence object (up to 32 MiB)")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     if hasattr(signal, "SIGPIPE"):
         signal.signal(signal.SIGPIPE, signal.SIG_DFL)
-    parser = argparse.ArgumentParser(prog="pm-orch", description="ProofMesh companion orchestrator CLI")
+    parser = argparse.ArgumentParser(
+        prog="pm-orch", description="Optional ProofMesh diagnostics and engineering experiments.",
+        epilog="For community handoff, open the PM task link. No local service or second submission is needed.",
+    )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_compile = sub.add_parser("compile-dag", help="Compile a logical DAG into PM <=8-child / <=32-dep plan")
@@ -91,12 +98,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_casc.add_argument("--changed", required=True, help="Logical node ID that changed")
     p_casc.add_argument("--change-kind", choices=("proof_only", "statement_changed"), default="proof_only")
 
+    p_status = sub.add_parser("summarize-shadow", help="Inspect a trial journal without a release decision")
+    p_status.add_argument("--shadow-db", type=Path, required=True)
+    p_status.add_argument("--min-compared", type=int, help="Optional trial target, not a switch threshold")
+
     p_shadow = sub.add_parser("audit-shadow", help="Audit pmev-shadow shadow.db over a 72h window")
     p_shadow.add_argument("--shadow-db", type=Path, required=True)
     p_shadow.add_argument("--window-hours", type=float, default=72.0)
     p_shadow.add_argument("--min-compared", type=int, default=3000)
     p_shadow.add_argument("--pending-notices", type=int, default=None)
-    p_shadow.add_argument("--evidence", type=Path, help="Independent Host counts and observation evidence JSON")
+    p_shadow.add_argument("--evidence", type=Path, help="Independent per-request evidence and observation metrics JSON")
 
     p_drain = sub.add_parser("check-drain", help="Check D12 drain evidence without changing routes")
     p_drain.add_argument("--shadow-db", type=Path, required=True)
@@ -108,6 +119,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.cmd == "compile-dag":
+        from .graph import LogicalDag, LogicalNode, compile_dag
+
         if args.input:
             raw = json.loads(args.input.read_text(encoding="utf-8"))
             nodes = tuple(
@@ -135,6 +148,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if args.cmd == "lower-chain":
+        from .cascade import lower_chain_to_parallel_implications
+
         layers = [(f"H{i}", f"Prop_{i}") for i in range(args.layers + 1)]
         lowered = lower_chain_to_parallel_implications(module_name="BSD.DeepChain", chain_layers=layers)
         summary = {
@@ -147,17 +162,38 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if args.cmd == "analyze-cascade":
+        from .cascade import compute_cascade_impact
+
         dag = _demo_consecutive_dag()
         impact = compute_cascade_impact(dag, changed_node_id=args.changed, change_kind=args.change_kind)
         print(json.dumps(impact.to_dict(), ensure_ascii=False, indent=2))
         return 0
 
+    if args.cmd == "summarize-shadow":
+        from .cutover import summarize_shadow
+
+        try:
+            summary = summarize_shadow(args.shadow_db, min_compared=args.min_compared)
+        except ValueError:
+            print("Expected a positive comparison target", file=sys.stderr)
+            return 2
+        print(json.dumps(summary, indent=2))
+        return 0 if summary["total_jobs"] is not None else 1
+
     if args.cmd in ("audit-shadow", "check-drain"):
+        from .cutover import WindowEvidence, audit_shadow_window, check_d12_drain_ready
+
         try:
             evidence = _read_evidence(args.evidence if args.cmd == "audit-shadow" else args.stats)
-        except ValueError as error:
-            print(str(error), file=sys.stderr)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
             return 2
+        if args.cmd == "audit-shadow" and evidence and "ingress" in evidence:
+            try:
+                evidence = WindowEvidence.from_json(evidence)
+            except (ValueError, TypeError):
+                print(json.dumps({"gate_passed": False, "reasons": ["invalid_external_evidence"]}))
+                return 1
         if args.cmd == "check-drain":
             result = check_d12_drain_ready(evidence, shadow_db_path=args.shadow_db)
             print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
@@ -167,12 +203,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             window_hours=args.window_hours,
             min_compared=args.min_compared,
             pending_quarantine_notices=args.pending_notices,
+            now_ms=evidence.end_ms if isinstance(evidence, WindowEvidence) else None,
             evidence=evidence,
         )
         print(json.dumps(report.to_dict(), ensure_ascii=False, indent=2))
         return 0 if report.gate_passed else 1
 
     if args.cmd == "plan-ceremony":
+        from .ceremony import CeremonySpec, build_ceremony_plan
+
         raw = json.loads(args.spec.read_text(encoding="utf-8"))
         spec = CeremonySpec(
             update_root_pubkeys=tuple(raw["update_root_pubkeys"]),

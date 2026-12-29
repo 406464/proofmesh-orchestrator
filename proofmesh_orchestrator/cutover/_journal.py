@@ -3,12 +3,16 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from contextlib import closing
+from hashlib import sha256
 from dataclasses import dataclass, field
 from pathlib import Path
 import re
 import sqlite3
 import time
+
+from ..store import open_readonly_sqlite
 
 
 @dataclass
@@ -20,6 +24,9 @@ class Journal:
     unique: dict[str, int] = field(default_factory=dict)
     submission_gaps: int = 0
     pending: int = 0
+    unknown: int = 0
+    # Internal comparison only. Do not print, serialize or infer Host input from these.
+    bindings: dict[tuple[str, str], tuple[str, int]] = field(default_factory=dict, repr=False)
     divergences: int = 0
     critical: int = 0
     expected: int = 0
@@ -28,6 +35,10 @@ class Journal:
     first_job_ms: int | None = None
     first_ms: int | None = None
     last_ms: int | None = None
+
+    @property
+    def closed_uncompared(self) -> int:
+        return self.inconclusive + self.plan_unavailable + self.expected
 
     def blockers(self) -> list[str]:
         reasons = []
@@ -41,6 +52,10 @@ class Journal:
             reasons.append(f"divergences={self.divergences}(soundness_critical={self.critical})")
         if self.pending:
             reasons.append(f"shadow_inflight_jobs={self.pending}")
+        if self.closed_uncompared:
+            reasons.append(f"closed_uncompared_jobs={self.closed_uncompared}")
+        if self.unknown:
+            reasons.append(f"unknown_shadow_jobs={self.unknown}")
         if self.jobs != self.decisions:
             reasons.append("jobs_without_matching_decisions")
         if self.jobs != self.unique:
@@ -53,96 +68,152 @@ def valid_lane(name: object) -> bool:
     return isinstance(name, str) and re.fullmatch(r"[A-Z0-9_]{1,32}", name) is not None
 
 
-# Same decision and acknowledgement rules as PMEV PR #26, audit_m7.py.
-# CASE ... ELSE also catches SQL NULL. A replay remains a separate submission.
-_SUBMISSIONS = """
-    SELECT s.lane, count(*) AS total, count(DISTINCT s.request_id) AS unique_ids,
-           min(s.at_ms) AS first_ms, max(s.at_ms) AS last_ms,
-           count(*) FILTER (WHERE s.class='divergence') AS diverged,
-           count(*) FILTER (WHERE s.kind='plan_unavailable') AS plan_missing,
-           count(DISTINCT CASE WHEN s.kind='plan_unavailable' AND j.class='inconclusive'
-                          THEN s.request_id END) AS plan_jobs,
-           sum(CASE WHEN j.request_id IS NOT NULL AND s.request_id <> '' AND j.at_ms <= s.at_ms
-                    AND s.endpoint IN ('/v1/enqueue-lean', '/v1/enqueue')
-                    AND s.primary_status BETWEEN 200 AND 202
-                    AND s.candidate_status BETWEEN 200 AND 202
-                    AND s.primary_code IN ('enqueued', 'replayed')
-                    AND s.candidate_code IN ('enqueued', 'replayed')
-                    AND ((s.class='match' AND s.kind='acknowledged'
-                          AND s.primary_code=s.candidate_code)
-                      OR (s.class='expected' AND s.kind='enqueued_or_replayed'
-                          AND s.primary_code<>s.candidate_code))
-                    THEN 0 ELSE 1 END) AS gaps
-    FROM submissions AS s LEFT JOIN jobs AS j
-      ON j.lane=s.lane AND j.request_id=s.request_id
-    GROUP BY s.lane
-"""
-
-_JOBS = """
-    SELECT lane, count(*) AS total, count(DISTINCT request_id) AS unique_ids,
-           min(at_ms) AS first_ms, max(at_ms) AS last_ms,
-           count(*) FILTER (WHERE followed=1 AND class='match' AND kind='verdict'
-               AND primary_verdict IN ('passed', 'rejected')
-               AND primary_verdict=candidate_verdict) AS decisions,
-           count(*) FILTER (WHERE followed<>1 OR class IS NULL OR kind IS NULL
-               OR primary_verdict IS NULL OR candidate_verdict IS NULL) AS pending,
-           count(*) FILTER (WHERE class='expected') AS expected,
-           count(*) FILTER (WHERE class='divergence') AS diverged,
-           count(*) FILTER (WHERE class='divergence'
-               AND kind IN ('candidate_accepts', 'candidate_lost_job')) AS critical,
-           count(*) FILTER (WHERE class='inconclusive') AS inconclusive
-    FROM jobs GROUP BY lane
-"""
+def _number(n) -> bool:
+    return type(n) is int and 0 <= n < 2**63
 
 
-def read_journal(path: Path | None, now_ms: int) -> Journal:
-    """One bounded read transaction. An unreadable or incompatible journal is unknown."""
-    if not isinstance(path, (str, Path)) or not Path(path).is_file():
+def _hex(value) -> bool:
+    return type(value) is str and re.fullmatch("[a-f0-9]{64}", value) is not None and value != "0" * 64
+
+
+def _key(row):
+    name = row["request_id"]
+    if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9:_.-]{1,128}", name):
+        raise ValueError("invalid identifier")
+    if not valid_lane(row["lane"]):
+        raise ValueError("invalid lane")
+    return row["lane"], sha256(name.encode("ascii")).hexdigest()
+
+
+def _lost(conn) -> int:
+    rows = conn.execute("SELECT id,count FROM lost LIMIT 2").fetchall()
+    if len(rows) != 1 or not _number(rows[0]["id"]) or rows[0]["id"] != 1 or not _number(rows[0]["count"]):
+        raise ValueError("missing or invalid loss counter")
+    return rows[0]["count"]
+
+
+def _tables(conn):
+    names = {row[0] for row in conn.execute(
+        "SELECT name FROM sqlite_schema WHERE type='table' AND name IN ('jobs','submissions','lost')"
+    )}
+    required = {
+        "jobs": {"lane", "request_id", "request_sha256", "capability", "followed", "class",
+                 "kind", "primary_verdict", "candidate_verdict", "at_ms"},
+        "submissions": {"lane", "request_id", "endpoint", "primary_status", "primary_code",
+                        "candidate_status", "candidate_code", "class", "kind", "at_ms"},
+        "lost": {"id", "count"},
+    }
+    if names != required.keys() or any(
+        not columns <= {r["name"] for r in conn.execute(f"PRAGMA table_info({name})")}
+        for name, columns in required.items()
+    ):
+        raise ValueError("not a complete shadow journal")
+
+
+def _snapshot(path: Path, cutoff_ms: int, now_ms: int):
+    # Read one coherent, short-lived snapshot. Release the external WAL before processing.
+    with closing(open_readonly_sqlite(path)) as conn:
+        deadline = time.monotonic() + 3
+        conn.set_progress_handler(lambda: time.monotonic() > deadline, 10000)
+        conn.execute("BEGIN")
+        _tables(conn)
+        lost = _lost(conn)
+        for table in ("jobs", "submissions"):
+            if conn.execute(
+                f"SELECT 1 FROM {table} WHERE typeof(at_ms)!='integer' OR at_ms<=0 OR at_ms>? LIMIT 1",
+                (now_ms,),
+            ).fetchone():
+                raise ValueError("invalid event time")
+        jobs = conn.execute(
+            "SELECT lane,request_id,request_sha256,capability,followed,class,kind,"
+            "primary_verdict,candidate_verdict,at_ms FROM jobs WHERE at_ms BETWEEN ? AND ? LIMIT 100001",
+            (cutoff_ms, now_ms),
+        ).fetchall()
+        submissions = conn.execute(
+            "SELECT lane,request_id,class,kind,endpoint,primary_status,primary_code,"
+            "candidate_status,candidate_code,at_ms FROM submissions WHERE at_ms BETWEEN ? AND ? LIMIT 500001",
+            (cutoff_ms, now_ms),
+        ).fetchall()
+        if len(jobs) > 100000 or len(submissions) > 500000:
+            raise ValueError("snapshot exceeds bounded audit size")
+    return lost, jobs, submissions
+
+
+def _acknowledged(row):
+    codes = (row["primary_code"], row["candidate_code"])
+    return (row["endpoint"] in ("/v1/enqueue", "/v1/enqueue-lean")
+            and all(_number(row[key]) and 200 <= row[key] <= 202
+                    for key in ("primary_status", "candidate_status"))
+            and all(code in ("enqueued", "replayed") for code in codes)
+            and (row["class"], row["kind"]) == (
+                ("match", "acknowledged") if codes[0] == codes[1] else ("expected", "enqueued_or_replayed")
+            ))
+
+
+FORMAL_CAPABILITIES = frozenset({
+    "lean4:l1", "lean4:l1-glue", "lean4:axioms", "lean4:module-build",
+    "lean4:l2", "lean4:certificate",
+})
+
+
+def read_journal(path: Path | None, now_ms: int, *, start_ms: int = 0) -> Journal:
+    """Only a short database read. Aggregate and hash after releasing the WAL."""
+    if path is None:
         raise ValueError("missing journal")
-    uri = Path(path).resolve(strict=True).as_uri() + "?mode=ro"
-    with closing(sqlite3.connect(uri, uri=True, timeout=2)) as db:
-        db.row_factory = sqlite3.Row
-        db.execute("PRAGMA query_only=ON")
-        db.execute("PRAGMA trusted_schema=OFF")
-        deadline = time.monotonic() + 2
-        db.set_progress_handler(lambda: int(time.monotonic() >= deadline), 10_000)
-        db.execute("BEGIN")
-        tables = {r[0] for r in db.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' "
-            "AND name IN ('lost','jobs','submissions')"
-        )}
-        if len(tables) != 3:
-            raise ValueError("incomplete shadow database")
-        counters = db.execute("SELECT id, count FROM lost LIMIT 2").fetchall()
-        if (len(counters) != 1 or counters[0][0] != 1 or
-                type(counters[0][1]) is not int or counters[0][1] < 0):
-            raise ValueError("invalid lost counter")
-        journal = Journal(lost=counters[0][1])
-        for row in db.execute(_JOBS):
-            lane = row["lane"]
-            if (not valid_lane(lane) or row["total"] != row["unique_ids"]
-                    or not 0 < row["first_ms"] <= row["last_ms"] <= now_ms):
-                raise ValueError("invalid job metadata")
-            first = row["first_ms"]
-            journal.first_job_ms = min(journal.first_job_ms or first, first)
-            journal.jobs[lane] = row["total"]
-            journal.decisions[lane] = row["decisions"]
-            journal.pending += row["pending"]
-            journal.divergences += row["diverged"]
-            journal.critical += row["critical"]
-            journal.expected += row["expected"]
-            journal.inconclusive += row["inconclusive"]
-        for row in db.execute(_SUBMISSIONS):
-            lane = row["lane"]
-            first, last = row["first_ms"], row["last_ms"]
-            if not valid_lane(lane) or not 0 < first <= last <= now_ms:
-                raise ValueError("invalid submission metadata")
-            journal.submissions[lane] = row["total"]
-            journal.unique[lane] = row["unique_ids"]
-            journal.first_ms = min(journal.first_ms or first, first)
-            journal.last_ms = max(journal.last_ms or last, last)
-            journal.submission_gaps += row["gaps"]
-            journal.divergences += row["diverged"]
-            journal.plan_unavailable += row["plan_missing"]
-            journal.inconclusive -= row["plan_jobs"]
-    return journal
+    lost, jobs, submissions = _snapshot(Path(path), start_ms, now_ms)
+    report = Journal(lost=lost)
+    attempts = Counter()
+    plans = set()
+    created = {_key(job): job["at_ms"] for job in jobs}
+    by_lane = Counter()
+    for sub in submissions:
+        key = _key(sub)
+        attempts[key] += 1
+        by_lane[key[0]] += 1
+        at = sub["at_ms"]
+        if sub["kind"] == "plan_unavailable":
+            plans.add(key)
+        if key not in created or created[key] > at or not _acknowledged(sub):
+            report.submission_gaps += 1
+        if sub["class"] == "divergence":
+            report.divergences += 1
+
+    report.submissions = dict(by_lane)
+    report.unique = dict(Counter(lane for lane, _ in attempts))
+    report.first_ms = min((s["at_ms"] for s in submissions), default=None)
+    report.last_ms = max((s["at_ms"] for s in submissions), default=None)
+    report.first_job_ms = min((j["at_ms"] for j in jobs), default=None)
+    fingerprints = set()
+    for job in jobs:
+        key = _key(job)
+        lane, _ = key
+        fp = job["request_sha256"]
+        if not _hex(fp) or key in report.bindings or (lane, fp) in fingerprints:
+            raise ValueError("duplicate or invalid request binding")
+        fingerprints.add((lane, fp))
+        report.bindings[key] = (fp, attempts[key])
+        report.jobs[lane] = report.jobs.get(lane, 0) + 1
+        report.decisions.setdefault(lane, 0)
+        cls, kind = job["class"], job["kind"]
+        # PMEV closes timeouts and unmirrored jobs. A missing verdict does not
+        # reopen a closed row. Notifications and outstanding leases are separate.
+        if cls is None:
+            report.pending += 1
+        elif cls == "divergence":
+            report.divergences += 1
+            report.critical += kind in ("candidate_accepts", "candidate_lost_job")
+        elif cls == "inconclusive" and kind:
+            if kind == "plan_unavailable" or (kind == "not_mirrored" and key in plans):
+                report.plan_unavailable += 1
+            else:
+                report.inconclusive += 1
+        elif cls == "expected" and kind:
+            report.expected += 1
+        elif (cls == "match" and kind == "verdict" and _number(job["followed"])
+              and job["followed"] == 1 and job["capability"] in FORMAL_CAPABILITIES
+              and job["primary_verdict"] in ("passed", "rejected")
+              and job["primary_verdict"] == job["candidate_verdict"]):
+            report.decisions[lane] += 1
+        else:
+            report.unknown += 1
+    return report

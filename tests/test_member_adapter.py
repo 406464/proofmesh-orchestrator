@@ -38,6 +38,26 @@ class MemberAdapterTests(unittest.TestCase):
                        "params": {"name": tool, "arguments": args}},
         )
 
+    def test_relay_does_not_load_local_tutorial_or_release_modules(self):
+        import subprocess
+        import sys
+        from pathlib import Path
+
+        # A new process has no saved member round, fixtures or import cache.
+        probe = """
+import sys
+from proofmesh_orchestrator.transport.pm_client import PmHostClient, job_state
+if job_state({"pending": True, "status": "QUEUED"}) != "pending":
+    raise SystemExit(2)
+if any(m.startswith(("proofmesh_orchestrator.bench", "proofmesh_orchestrator.member",
+                     "proofmesh_orchestrator.cutover", "proofmesh_orchestrator.graph",
+                     "proofmesh_orchestrator.cascade", "proofmesh_orchestrator.ceremony",
+                     "proofmesh_orchestrator.store")) for m in sys.modules):
+    raise SystemExit(3)
+"""
+        subprocess.run([sys.executable, "-B", "-c", probe], cwd=Path(__file__).resolve().parents[1],
+                       check=True, timeout=30)
+
     def test_root_assigns_only_explicit_co_planners(self):
         root = dict(module_name="Relay.Example", frozen_statement="True")
         for invalid in (["bad:id"], ["a" * 33], ["a"] * 33, "abc"):
@@ -63,6 +83,52 @@ class MemberAdapterTests(unittest.TestCase):
             self.client.list_node_notes("t", "other")
         with self.assertRaises(ValueError):
             self.client.get_task_node("t", "../n")
+
+    def test_task_link_uses_only_a_bounded_host_page(self):
+        page = {"task_id": "topic", "nodes": [], "next_after_node_id": None}
+        self.rpc(page)
+        self.assertEqual(self.client.read_handoff("/workbench/topic"), {"page": page})
+        self.assert_rpc("list_work", {"view": "open_nodes", "task_id": "topic", "limit": 25}, read=True)
+
+    def test_handoff_never_uses_link_authority_or_writes(self):
+        node = {"task_id": "t", "node_id": "a:b", "version": 5, "status": "OPEN"}
+        note = {"task_id": "t", "node_id": "a:b", "content": "<peer>hint</peer>"}
+        page = {"task_id": "t", "notes": [note], "untrusted_data_delimiter": "peer"}
+        link = "https://example.invalid/workbench/t?node=a%3Ab"
+        self.respond(node)
+        self.assertEqual(self.client.read_handoff(link), {"node": node})
+        self.http.request.assert_called_once_with("GET", "/api/tasks/t/nodes/a:b",
+                                                 retry_on_429=True, use_etag=True)
+        reads = [node, page, {**node, "status": "VERIFYING"}]
+        self.http.request.side_effect = [HttpResponse(200, {}, json.dumps(r).encode()) for r in reads]
+        result = self.client.read_handoff(link, expected_version=5, include_notes=True)
+        self.assertEqual(result, {"node": reads[-1], "notes": page})
+        self.assertEqual([call.args for call in self.http.request.call_args_list[1:]], [
+            ("GET", "/api/tasks/t/nodes/a:b"), ("GET", "/api/tasks/t/notes?node_id=a:b&limit=5"),
+            ("GET", "/api/tasks/t/nodes/a:b")])
+
+    def test_version_changed_before_or_during_handoff(self):
+        link = "/workbench/t?node=n"
+        node = {"task_id": "t", "node_id": "n", "version": 1}
+        self.respond(node)
+        with self.assertRaisesRegex(RuntimeError, "version changed"):
+            self.client.read_handoff(link, expected_version=2, include_notes=True)
+        self.assertEqual(self.http.request.call_count, 1)
+        reads = [node, {"task_id": "t", "notes": []}, {**node, "version": 2}]
+        self.http.request.side_effect = [HttpResponse(200, {}, json.dumps(r).encode()) for r in reads]
+        with self.assertRaisesRegex(RuntimeError, "version changed"):
+            self.client.read_handoff(link, include_notes=True)
+
+    def test_invalid_links_never_reach_host(self):
+        for link in ("/workbench/t?node=a&node=b", "/workbench/t?node=..", "/workbench/t?node=%00",
+                     "/workbench/t?node=a&other=1", "/workbench/t?node=", "/workbench/t#fragment",
+                     "/workbench/%2Fbad", "//x/workbench/t", "file:///workbench/t",
+                     "https://name@example.invalid/workbench/t", "/workbench/t\n", "/workbench/"):
+            with self.subTest(link=link), self.assertRaises(ValueError):
+                self.client.read_handoff(link)
+        with self.assertRaises(ValueError):
+            self.client.read_handoff("/workbench/t?node=a", expected_version=True)
+        self.http.request.assert_not_called()
 
     def test_bounded_open_nodes_use_only_prover_schema_and_validate_cursors(self):
         for bad in (0, True, 201):

@@ -10,7 +10,7 @@ import threading
 from pathlib import Path
 
 from .bench_board import BAD, DAG, NODES, Problem, compact, compile_dag, proof
-from .transport.pm_client import PmHostClient, ProposalReviewPending, ProposalVerificationPending
+from .transport.pm_client import PmHostClient, ProposalReviewPending, ProposalVerificationPending, job_state
 
 LEAVES = ("even", "odd")
 ROOT = "pair"
@@ -35,28 +35,6 @@ def member(value):
     require(isinstance(value, str) and value.strip() and value == value.strip(),
             "缺少可辨认的站内成员身份。", 403)
     return value.casefold()
-
-
-def job_state(job):
-    if job.get("pending") is True and job.get("status") in ("QUEUED", "RUNNING", "PENDING"):
-        return "pending"
-    if job.get("pending") is not False:
-        return "unknown"
-    result = job.get("result")
-    if not isinstance(result, dict) or result.get("retryable") is True:
-        return "fault"
-    if (job.get("status") == "DONE" and result.get("ok") is True
-            and result.get("trusted") is True and result.get("verified") is True
-            and ((job.get("operation") == "propose_replan" and result.get("outcome") == "passed")
-                 or (job.get("operation") == "submit_proof" and result.get("status") == "VERIFIED"
-                     and result.get("outcome", "passed") == "passed"))):
-        return "passed"
-    if (job.get("status") == "DONE" and result.get("ok") is False and result.get("trusted") is True and
-            (result.get("execution_class") == "PROOF_REJECTED" or
-             result.get("error_code") in ("COMPILE_ERROR", "PROOF_REJECTED") or
-             result.get("failure_class") == "proof_rejected")):
-        return "rejected"
-    return "fault"
 
 
 def proof_quota(job):
